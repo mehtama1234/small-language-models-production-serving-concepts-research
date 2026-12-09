@@ -1,0 +1,44 @@
+[
+  {
+    "key": "01-gemma4-ministral3-granite42-slm-landscape",
+    "title": "Frontier Source 01: Gemma 4, Ministral 3, and Granite 4.2 SLM Architecture Landscape",
+    "file": "raw-material/frontier-sources/01-gemma4-ministral3-granite42-slm-landscape.md",
+    "sha256": "d0b944df151b54b8b28d8de2b8af50e1e18a6fb69c08aec20376b1b6349ec739",
+    "chars": 4163
+  },
+  {
+    "key": "02-llamacpp-gguf-quantization",
+    "title": "Frontier Source 02: llama.cpp, GGUF, and Group-Wise Low-Bit Weight Quantization",
+    "file": "raw-material/frontier-sources/02-llamacpp-gguf-quantization.md",
+    "sha256": "c9e0a61b15eb750d97c611e65c877e29460dd0c4ef88e211dd338a16812b026e",
+    "chars": 3274
+  },
+  {
+    "key": "03-powerinfer-mlc-llm-edge-runtimes",
+    "title": "Frontier Source 03: Edge Runtimes \u2014 TinyChat, MLC-LLM, Flash-Offloaded MoE, and Mobile Thermal Limits",
+    "file": "raw-material/frontier-sources/03-powerinfer-mlc-llm-edge-runtimes.md",
+    "sha256": "ed85cc3f89c46b862ff64ddcced3b75afeeb95d4896fb1401643a714fa15f9c3",
+    "chars": 3451
+  },
+  {
+    "key": "04-torchao-llm-compressor-fp4-int4",
+    "title": "Frontier Source 04: Production 4-Bit Formats \u2014 AWQ INT4, MXFP4, and NVFP4",
+    "file": "raw-material/frontier-sources/04-torchao-llm-compressor-fp4-int4.md",
+    "sha256": "9d73b30ce062d69f10ba208bb70df918d6161bd1ea78e877c88d8fca6f030a1a",
+    "chars": 2846
+  },
+  {
+    "key": "05-slm-llm-routing-and-cascades",
+    "title": "Frontier Source 05: SLM + LLM Routing, Cascades, and System-1 Decision Models",
+    "file": "raw-material/frontier-sources/05-slm-llm-routing-and-cascades.md",
+    "sha256": "70717bf67141e6e47f60063d77916ef13df0293a9e7e3573712e0ad20dbaafd2",
+    "chars": 3129
+  },
+  {
+    "key": "06-enterprise-slm-unit-economics",
+    "title": "Frontier Source 06: Enterprise SLM Unit Economics and Heterogeneous Agentic Deployment",
+    "file": "raw-material/frontier-sources/06-enterprise-slm-unit-economics.md",
+    "sha256": "a85cad0ebbecbaf74781d9f9144df5ae960607e62281cd9c12431741bee81621",
+    "chars": 2968
+  }
+]

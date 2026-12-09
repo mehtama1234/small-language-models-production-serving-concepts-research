@@ -1,9 +1,51 @@
 [
   {
+    "key": "awq-activation-aware-quantization-2306-00978",
+    "url": "https://arxiv.org/abs/2306.00978",
+    "file": "raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt",
+    "sha256": "1caf3363986e0594f8e4e063a98f94b0d705064b4d3916492923fde80cfa855e",
+    "chars": 67623
+  },
+  {
+    "key": "eagle3-speculative-decoding-2503-01840",
+    "url": "https://arxiv.org/abs/2503.01840",
+    "file": "raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt",
+    "sha256": "a60df2c2155c02208525083d702da9e4dabe484835e90aec4c454a215ce57a5e",
+    "chars": 45729
+  },
+  {
     "key": "https-arxiv-org-abs-2506-02153",
     "url": "https://arxiv.org/abs/2506.02153",
     "file": "raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt",
     "sha256": "8c1d3df014788345fe720ae4b7bdbf094b640dd668f6c556efeb82d1219f4664",
     "chars": 5194
+  },
+  {
+    "key": "nvidia-slm-agentic-ai-2506-02153",
+    "url": "https://arxiv.org/abs/2506.02153",
+    "file": "raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt",
+    "sha256": "b402a1964717b246b462671a85e3f70a771a438b0cf2813cf13467447ef5f130",
+    "chars": 58652
+  },
+  {
+    "key": "phi4-technical-report-2412-08905",
+    "url": "https://arxiv.org/abs/2412.08905",
+    "file": "raw-material/auto-ingested/phi4-technical-report-2412-08905.txt",
+    "sha256": "acf6eae02a56f9ce6cadb01856bbe7e10d8de216019f156f7c7bad6ee9157759",
+    "chars": 96528
+  },
+  {
+    "key": "routellm-cascade-routing-2406-18665",
+    "url": "https://arxiv.org/abs/2406.18665",
+    "file": "raw-material/auto-ingested/routellm-cascade-routing-2406-18665.txt",
+    "sha256": "fb43c19b4091b3e3f196409d1a93aea2ee9cb679e08fe0edd33b7788c1ea5951",
+    "chars": 49250
+  },
+  {
+    "key": "slm-survey-2501-05465",
+    "url": "https://arxiv.org/abs/2501.05465",
+    "file": "raw-material/auto-ingested/slm-survey-2501-05465.txt",
+    "sha256": "96300574940a7792b73b4d9115dfa4d752a84ba73a3f22edcf788fdf22c322d3",
+    "chars": 237847
   }
 ]

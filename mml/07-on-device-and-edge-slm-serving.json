@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "slm_serving:07-on-device-and-edge-slm-serving",
+  "kind": "domain_synthesis",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "On-Device and Edge SLM Serving",
+  "question_and_purpose": "Why does a small language model that looks tiny on paper still run out of memory or slow to a crawl after two turns on a smartphone?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "memory",
+    "bandwidth",
+    "heat",
+    "precision",
+    "ceiling"
+  ],
+  "layer_1_plain_answer": "Running a model directly on a phone or laptop hits three hard physical walls: total memory, memory bandwidth, and chip heat. Lowering weight precision and shrinking conversation history lets the model fit under the memory ceiling and stream faster. Even then, heat buildup forces phones to slow down sharply within just a couple of back-and-forth turns.",
+  "why_ladder": {
+    "what_changed": "Co-design on-device small models with 4-bit or lower-bit weight quantization (such as AWQ, MXFP4, or ternary weights), hybrid state-space or convolution layers that shrink attention cache growth, and hardware-aware runtimes instead of porting full-precision all-attention transformers.",
+    "why_it_helps": "Packing each weight into 4 bits cuts memory footprint and per-token memory reads by roughly 4 times, while replacing most full-attention layers with state-space or short-convolution layers prevents the conversation cache from ballooning at long context lengths.",
+    "why_that_matters": "It directly respects the hard physical boundary constraints of consumer devices—fixed 8 to 24 GB RAM ceilings, finite memory bandwidth per generated token, and strict thermal envelopes that throttle sustained mobile speed by nearly half within two iterations.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Cooking a multi-course meal in a tiny camper van kitchen: even if you shrink the ingredients to fit the mini-fridge, the narrow counter limits how fast you can plate dishes, and the small stove overheats if you run it nonstop.",
+    "disproof_test": "Measure sustained tokens per second, peak RAM, and energy across ten consecutive long-context turns on a target smartphone or 8 GB edge board; if throughput drops by 50% due to thermal throttling or memory overflows before target context length, cold-start benchmark claims do not hold in deployment."
+  },
+  "familiar_situation": {
+    "example": "Streaming high-definition video on a phone over a metered cellular plan while the phone sits in direct sunlight: storage, pipe speed, and heat each impose a separate hard stop.",
+    "what_analogy_does_not_preserve": "Video streaming can drop resolution smoothly when the network slows, whereas exceeding device RAM crashes the language model outright and aggressive sub-4-bit compression causes abrupt reasoning errors."
+  },
+  "concepts": [
+    {
+      "word": "memory",
+      "meaning": "The fixed pool of fast workspace that must hold both the model weights and the active conversation history."
+    },
+    {
+      "word": "bandwidth",
+      "meaning": "How many bytes per second can flow from memory into the processor to produce each next word."
+    },
+    {
+      "word": "heat",
+      "meaning": "Thermal buildup in a compact battery-powered device that forces the chip to cut its speed."
+    },
+    {
+      "word": "precision",
+      "meaning": "How many bits are used to store each model number—fewer bits shrink size and speed up reads."
+    },
+    {
+      "word": "ceiling",
+      "meaning": "A hard physical limit that cannot be crossed without crashing or stalling."
+    }
+  ],
+  "relationships": [
+    "Cutting weight precision lowers both static memory occupancy and per-token memory bandwidth demand.",
+    "Longer conversation history expands attention cache memory until it collides with the device memory ceiling unless hybrid or shared-cache layers are used.",
+    "Sustained generation builds chip heat, which triggers thermal throttling and cuts real-world token speed far below cold-start peak speed."
+  ],
+  "mechanism": [
+    "Budget total device RAM across OS reserve, quantized model weights, and maximum conversation cache size.",
+    "Compress weights to 4-bit (or lower with quantization-aware training) while protecting salient channels so reasoning quality holds.",
+    "Replace most full-attention layers with state-space, linear-attention, or short-convolution layers to keep long-context cache memory small.",
+    "Profile sustained multi-turn throughput and energy on the real target CPU, GPU, or NPU rather than relying on cold-start peak speed."
+  ],
+  "boundary": "Sub-4-bit quantization degrades reasoning accuracy sharply on smaller models, sparse mixture-of-experts models still hit RAM ceilings via total stored weights unless streamed from flash, and mobile NPU offloading can increase energy use by up to 51% while trailing CPUs in prefill.",
+  "precise_terms": [
+    {
+      "term": "Activation-Aware Weight Quantization (AWQ)",
+      "plain_anchor": "4-bit weight compression that protects the top 0.1%-1% salient channels using activation magnitudes"
+    },
+    {
+      "term": "KV-Cache Memory Footprint",
+      "plain_anchor": "the growing workspace memory needed to store prior conversation tokens during generation"
+    },
+    {
+      "term": "Hybrid SSM / Gated DeltaNet Architecture",
+      "plain_anchor": "replacing most full-attention layers with fixed-state layers so 64K-token context fits in ~1.55 GiB instead of ~7.50 GiB"
+    },
+    {
+      "term": "Thermal Throttling",
+      "plain_anchor": "chip heat buildup forcing a smartphone to lose nearly half its sustained token speed within two iterations"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/slm-survey-2501-05465.txt",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Hardware measurements cited in Section 4.5 (iPhone 16 Pro throttling, NPU vs. CPU prefill/decode ratios, and 10x framework gaps) are reported from individual empirical studies on specific chips and models (such as 4-bit Qwen2.5-1.5B) rather than a uniform controlled benchmark across all edge devices.",
+    "source_sha256": "96300574940a7792b73b4d9115dfa4d752a84ba73a3f22edcf788fdf22c322d3"
+  },
+  "challenge": "A mobile engineer assumes offloading a 2B model to the phone's NPU will automatically double speed and halve battery drain; check Section 4.5 of the survey, which reports CPUs beating NPUs in prefill by up to 1.6x, NPUs giving only 1.05-1.2x in decode, and aggressive NPU offloading raising energy use by up to 51%.",
+  "transfer": {
+    "scenario": "An automotive team wants to run a 20B sparse mixture-of-experts model (3B active parameters per token) in 16-bit precision inside a car dashboard module that has 12 GB of total RAM available for AI.",
+    "question": "Predict whether the model will boot and run, explain which boundary constraint stops it despite having only 3B active parameters, and name two architectural or precision changes that could make it fit."
+  },
+  "rubric": {
+    "strong": "Predicts an immediate out-of-memory failure because all 20B total weights (~40 GB in 16-bit) must be stored even though only 3B activate per token, and names 4-bit weight quantization (MXFP4/INT4, ~10 GB) plus on-demand flash streaming or switching to a smaller dense/hybrid model with bounded KV cache.",
+    "partial": "Recognizes the 12 GB RAM limit is exceeded and suggests 4-bit quantization, without distinguishing total stored parameters from active parameters or accounting for KV-cache headroom.",
+    "misconception": "Assumes that because only 3B parameters are active per token, the model only needs ~6 GB of RAM in 16-bit precision and will easily fit inside 12 GB."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

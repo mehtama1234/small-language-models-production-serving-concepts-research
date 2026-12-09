@@ -1,36 +1,93 @@
 {
-  "generated_at": "2026-12-09T16:11:07+00:00",
+  "generated_at": "2026-12-09T16:22:35+00:00",
   "domain_id": "small-language-models-production-serving-concepts-research",
   "source_type": "course",
   "drive_subfolder": "small-language-models-production-serving-concepts-research",
-  "files_scanned": 1,
-  "new_files": 1,
+  "files_scanned": 22,
+  "new_files": 21,
   "changed_files": 0,
-  "unchanged_files": 0,
-  "existing_mml_packets": 0,
-  "cluster_count": 1,
+  "unchanged_files": 1,
+  "existing_mml_packets": 8,
+  "cluster_count": 3,
   "wave_size": 4,
   "waves": [
     {
       "wave": 1,
       "clusters": [
-        "raw-material"
+        "raw-material",
+        "research-deep-surveys",
+        "analysis"
       ]
     }
   ],
   "clusters": [
     {
       "cluster": "raw-material",
-      "file_count": 1,
-      "new_or_changed": 1,
-      "total_kb": 5.1,
+      "file_count": 13,
+      "new_or_changed": 12,
+      "total_kb": 569.9,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
-        "raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt"
+        "raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt",
+        "raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt",
+        "raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt",
+        "raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt",
+        "raw-material/auto-ingested/phi4-technical-report-2412-08905.txt"
       ],
       "all_files": [
-        "raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt"
+        "raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt",
+        "raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt",
+        "raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt",
+        "raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt",
+        "raw-material/auto-ingested/phi4-technical-report-2412-08905.txt",
+        "raw-material/auto-ingested/routellm-cascade-routing-2406-18665.txt",
+        "raw-material/auto-ingested/slm-survey-2501-05465.txt",
+        "raw-material/frontier-sources/01-gemma4-ministral3-granite42-slm-landscape.md",
+        "raw-material/frontier-sources/02-llamacpp-gguf-quantization.md",
+        "raw-material/frontier-sources/03-powerinfer-mlc-llm-edge-runtimes.md",
+        "raw-material/frontier-sources/04-torchao-llm-compressor-fp4-int4.md",
+        "raw-material/frontier-sources/05-slm-llm-routing-and-cascades.md",
+        "raw-material/frontier-sources/06-enterprise-slm-unit-economics.md"
+      ]
+    },
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 8,
+      "total_kb": 52.0,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/01-slm-architecture-and-data-efficiency.md",
+        "research/deep-surveys/02-knowledge-distillation-and-synthetic-data.md",
+        "research/deep-surveys/03-post-training-quantization-awq-fp4.md",
+        "research/deep-surveys/04-speculative-drafting-with-slms-eagle3.md",
+        "research/deep-surveys/05-slms-for-agentic-ai-and-tool-use.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/01-slm-architecture-and-data-efficiency.md",
+        "research/deep-surveys/02-knowledge-distillation-and-synthetic-data.md",
+        "research/deep-surveys/03-post-training-quantization-awq-fp4.md",
+        "research/deep-surveys/04-speculative-drafting-with-slms-eagle3.md",
+        "research/deep-surveys/05-slms-for-agentic-ai-and-tool-use.md",
+        "research/deep-surveys/06-heterogeneous-routing-and-cascades-routellm.md",
+        "research/deep-surveys/07-on-device-and-edge-slm-serving.md",
+        "research/deep-surveys/08-production-slm-unit-economics-and-slos.md"
+      ]
+    },
+    {
+      "cluster": "analysis",
+      "file_count": 1,
+      "new_or_changed": 1,
+      "total_kb": 14.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
       ]
     }
   ]

@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "slm_serving:08-production-slm-unit-economics-and-slos",
+  "kind": "domain_synthesis",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "Production SLM Unit Economics and SLOs",
+  "question_and_purpose": "Why can a small model running on one chip cut serving bills by ten to thirty times at high traffic, yet cost more per answer than a shared big model when traffic is slow?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "batch",
+    "queue",
+    "idle",
+    "waiting",
+    "budget"
+  ],
+  "layer_1_plain_answer": "A small model fits on one chip with no cross-chip waiting, so packing many requests into one batch slashes cost per word under a strict speed budget. Once traffic fills the chip, however, extra requests pile up in a queue and break response-time promises. And if traffic is too low, paying for an idle dedicated chip costs more per word than a shared pay-per-use service.",
+  "why_ladder": {
+    "what_changed": "Host a 7B-9B small language model on a single GPU with continuous batching and multi-adapter sharing (such as S-LoRA or modular schedulers like Dynamo) instead of sharding a 70B-175B dense model across 4 to 8 GPUs.",
+    "why_it_helps": "Fitting all weights on one GPU eliminates cross-GPU all-reduce communication latency, moves roughly 10 times fewer weight bytes from memory per decode step, and leaves more memory for concurrent KV-cache slots so larger batches share one weight read.",
+    "why_that_matters": "It removes two physical waiting-and-movement bottlenecks—inter-GPU synchronization and massive weight streaming per token—driving a 10 to 30 times drop in saturated unit cost while staying inside interactive P99 TTFT and TPOT SLOs.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Running a nimble 12-seat shuttle van instead of a 100-seat tour bus: when commuters fill the van every five minutes, cost per rider plunges and boarding is fast, but running a private van for one rider an hour costs more than buying a single bus ticket.",
+    "disproof_test": "Benchmark a single-GPU 8B SLM against a multi-GPU 70B LLM across a QPS sweep while enforcing fixed P99 TTFT and TPOT SLOs; if the SLM fails to deliver lower $/1M tokens at SLO-compliant saturation, or if actual production QPS sits below the idle-GPU break-even point against a serverless API, self-hosting the SLM loses."
+  },
+  "familiar_situation": {
+    "example": "Owning a dedicated commercial espresso machine versus buying coffee by the cup: fixed hourly ownership beats per-cup pricing only once daily cup volume passes the break-even line, and overloading the machine creates a long customer queue.",
+    "what_analogy_does_not_preserve": "An espresso machine makes one drink at a time, whereas a GPU serves a batch of requests in parallel by amortizing a single weight read across the whole batch until compute or memory saturates."
+  },
+  "concepts": [
+    {
+      "word": "batch",
+      "meaning": "A group of active user requests processed together so one weight read serves many tokens at once."
+    },
+    {
+      "word": "queue",
+      "meaning": "The line of incoming requests waiting for space when active batches or memory slots are full."
+    },
+    {
+      "word": "idle",
+      "meaning": "Paid hardware sitting unused during low traffic, which inflates the real cost of every served word."
+    },
+    {
+      "word": "waiting",
+      "meaning": "Time lost moving weights from memory, syncing across chips, or sitting in a request line."
+    },
+    {
+      "word": "budget",
+      "meaning": "The maximum allowed response delay (first-word wait and per-word pace) promised to users."
+    }
+  ],
+  "relationships": [
+    "Single-GPU residency eliminates cross-chip waiting and shrinks weight-movement time per decode step.",
+    "Higher batch size amortizes weight movement and lowers unit cost until queuing delay violates the latency budget.",
+    "Low traffic leaves dedicated hardware idle, reversing the unit-cost advantage relative to a shared per-token API."
+  ],
+  "mechanism": [
+    "Place the quantized 7B-9B model on one GPU so decode steps incur zero tensor-parallel communication.",
+    "Use continuous batching to group concurrent requests up to the point where P99 TTFT and TPOT stay inside SLO limits.",
+    "Multiplex multiple specialized LoRA adapters onto the same base GPU so bursty narrow skills share hardware and avoid idle-GPU cost traps.",
+    "Track effective $/1M tokens at real production utilization rather than peak offline throughput."
+  ],
+  "boundary": "Dedicated single-GPU SLM hosting loses on unit economics when average traffic is too low to amortize fixed GPU and engineering costs (AV2), or when an SLM requires vastly longer test-time reasoning chains whose memory-access cost erases the per-token price gap.",
+  "precise_terms": [
+    {
+      "term": "Time-to-First-Token (TTFT) & Time-Per-Output-Token (TPOT)",
+      "plain_anchor": "the two halves of the user speed budget: waiting for the first word (queue plus prompt read) and the pace of each following word"
+    },
+    {
+      "term": "Continuous Batching Saturation",
+      "plain_anchor": "the batch size where grouping more requests stops lowering cost safely because queue waiting breaks latency promises"
+    },
+    {
+      "term": "Single-GPU Residency vs. Tensor Parallelism",
+      "plain_anchor": "keeping all weights on one chip instead of splitting them across multiple chips that must wait on each other every layer"
+    },
+    {
+      "term": "Idle-GPU Cost Inversion (AV2 / CA3)",
+      "plain_anchor": "the low-traffic zone where paying hourly for an underused specialist GPU costs more per token than a shared generalist API"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "The 10-30x cost advantage in Section 3.2 is a literature synthesis across latency, energy, and FLOPs rather than a single controlled P99 SLO benchmark, and Section 4.2 explicitly notes that the utilization and MLOps break-even against centralized APIs is case-specific.",
+    "source_sha256": "b402a1964717b246b462671a85e3f70a771a438b0cf2813cf13467447ef5f130"
+  },
+  "challenge": "A platform lead argues that self-hosting five separate specialist 8B SLMs on five dedicated GPUs will always be cheaper than one centralized LLM API; check Section 4.2 (CA3/CA4), which shows low per-endpoint utilization and ops overhead can invert TCO unless adapters are multiplexed onto shared GPUs.",
+  "transfer": {
+    "scenario": "A startup deploys three separate fine-tuned 8B models on three dedicated 24 GB cloud GPUs ($1/hr each), but each model only receives 1 request per minute during business hours and zero overnight.",
+    "question": "Predict whether their effective $/1M tokens will beat a $1/1M-token serverless API, explain why, and name the serving architecture change that fixes the unit economics."
+  },
+  "rubric": {
+    "strong": "Predicts that dedicated GPUs will be far more expensive per million tokens due to near-zero utilization (idle-GPU cost inversion), and recommends consolidating all three specialists as shared-base LoRA adapters (e.g., S-LoRA) on a single autoscaled GPU or using a pay-per-token endpoint until QPS crosses break-even.",
+    "partial": "Spots that the GPUs are mostly idle and waste money, but does not calculate utilization break-even or propose multi-adapter consolidation onto one shared GPU.",
+    "misconception": "Assumes an 8B model is always 10-30x cheaper to self-host than a larger API regardless of request volume or GPU utilization."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

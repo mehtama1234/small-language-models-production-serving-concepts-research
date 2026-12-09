@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Active Learning Practice Deck — Small Language Models Signal Desk Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --ink: #1d1815;
+  --paper: #f7f4ee;
+  --surface: #fbf7f0;
+  --sand: #ece4d5;
+  --rust: #c8522a;
+  --rust-dark: #933818;
+  --rust-soft: #f7e6de;
+  --green: #456657;
+  --green-soft: #e6efea;
+  --rule: #c9c0b1;
+  --rule-strong: #8f7d69;
+  --muted: #635c53;
+  --espresso: #2b231d;
+  --on-espresso: #f7f4ee;
+  --peach: #e3b98f;
+  --peach-soft: #f5e6d3;
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow-float: 0 12px 32px -8px rgba(29, 24, 21, 0.24);
+  --wrap: 1320px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+a { color: var(--rust-dark); text-underline-offset: 3px; }
+a:hover { color: var(--rust); }
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ─── Masthead ─── */
+.masthead {
+  background: var(--surface);
+  border-bottom: 2px solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.masthead-top {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 0;
+}
+
+.masthead-top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.gov-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--peach);
+  border-radius: 999px;
+  background: rgba(200, 82, 42, 0.22);
+  color: #fde9d8;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rust);
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(200, 82, 42, 0.4);
+}
+
+.masthead-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.brand-kicker {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--sand);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-primary {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-espresso);
+}
+
+.btn-rust {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+.btn-rust:hover {
+  background: var(--rust-dark);
+  border-color: var(--rust-dark);
+  color: #fff;
+}
+
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--sand);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+}
+
+/* ─── Hero Banner ─── */
+.hero {
+  padding: 28px 0 22px;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--paper) 100%);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+}
+
+.eyebrow {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin: 0 0 6px;
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+}
+
+.hero-deck {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--espresso);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.stat-num {
+  font-family: var(--font-cond);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.stat-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ─── Fundamental Limits Bar ─── */
+.limits-section {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--sand);
+}
+
+.limits-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.limits-title {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.limits-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.limits-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.limit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.limit-pill:hover {
+  border-color: var(--ink);
+  background: var(--peach-soft);
+}
+
+.limit-pill.active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.limit-pill .cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(29, 24, 21, 0.1);
+}
+
+.limit-pill.active .cnt {
+  background: rgba(247, 244, 238, 0.2);
+}
+
+/* ─── Badges & Tags ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.badge-rust {
+  background: var(--rust-soft);
+  border-color: var(--rust);
+  color: var(--rust-dark);
+}
+
+.badge-green {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.badge-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ─── Main Studio Explorer ─── */
+.section {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-head h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.explorer-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.theme-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-card-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-left: 4px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  transition: all 120ms ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-card-btn:hover {
+  border-color: var(--rule-strong);
+  background: #fffdf9;
+}
+
+.theme-card-btn.active {
+  border-color: var(--espresso);
+  border-left-color: var(--rust);
+  background: var(--peach-soft);
+}
+
+.theme-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-num {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.theme-card-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.pin-btn {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pin-btn.pinned {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: #fff;
+}
+
+/* ─── Detail Sheet ─── */
+.detail-sheet {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--espresso);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.detail-purpose {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--rule);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--ink);
+  background: var(--sand);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.tab-panel { min-width: 0; }
+
+.word-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.word-pill {
+  background: var(--peach-soft);
+  border: 1px solid var(--rust);
+  color: var(--rust-dark);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.prose-lead {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 14px 0;
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--espresso);
+  background: var(--paper);
+}
+
+.callout-rust {
+  background: var(--rust-soft);
+  border-color: #e4b6a4;
+  border-left-color: var(--rust);
+}
+
+.callout-green {
+  background: var(--green-soft);
+  border-color: #b7cfc3;
+  border-left-color: var(--green);
+}
+
+.callout-label {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin: 0 0 5px;
+  color: var(--espresso);
+}
+
+.callout-rust .callout-label { color: var(--rust-dark); }
+.callout-green .callout-label { color: var(--green); }
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.concept-item {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.concept-item strong {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+  margin-bottom: 3px;
+}
+
+/* ─── 5-Rung Why-Ladder ─── */
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 0;
+  position: relative;
+}
+
+.rung:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--rule-strong);
+}
+
+.rung-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--on-espresso);
+  font-family: var(--font-cond);
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.rung-5 .rung-num { background: var(--rust); }
+
+.rung-body {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.rung-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rung-label {
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.rung-text {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ─── Formal Terms & Lab Card ─── */
+.term-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.term-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.term-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.term-anchor {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lab-panel {
+  background: var(--paper);
+  border: 1.5px solid var(--green);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.metric-chip {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.metric-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* ─── SLM+LLM Routing & Unit Economics Live Toy ─── */
+.toy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.toy-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.slider-group {
+  margin-bottom: 16px;
+}
+
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.slider-label {
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.slider-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rust-dark);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--rust);
+  height: 6px;
+  cursor: pointer;
+}
+
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.trip-banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-cond);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.trip-safe {
+  background: var(--green-soft);
+  border: 1.5px solid var(--green);
+  color: var(--green);
+}
+
+.trip-warn {
+  background: var(--peach-soft);
+  border: 1.5px solid var(--rust);
+  color: var(--rust-dark);
+}
+
+.trip-fail {
+  background: var(--rust);
+  border: 1.5px solid var(--rust-dark);
+  color: #fff;
+}
+
+/* ─── Evidence Ledger Table ─── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.input-field {
+  padding: 8px 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  min-height: 38px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  font-size: 14px;
+}
+
+th {
+  background: var(--sand);
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(236, 228, 213, 0.45); }
+
+.sha-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  display: inline-block;
+  margin-top: 4px;
+}
+
+/* ─── NotebookLM Grid & Reading Queue ─── */
+.nlm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.nlm-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.nlm-card h4 {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.nlm-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nlm-file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 5px 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.queue-drawer {
+  background: var(--surface);
+  border: 1.5px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* ─── Command-K Modal ─── */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 24, 21, 0.62);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px 16px;
+  z-index: 60;
+}
+
+.modal-scrim.open { display: flex; }
+
+.modal-box {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--rule);
+  background: var(--paper);
+}
+
+.modal-head input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  outline: none;
+}
+
+.modal-results {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.search-hit {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.search-hit:hover, .search-hit.selected {
+  background: var(--peach-soft);
+  border-color: var(--rust);
+}
+
+.search-hit-meta {
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rust-dark);
+}
+
+.search-hit-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.search-hit-snip {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ─── Footer ─── */
+.footer {
+  background: var(--espresso);
+  color: var(--on-espresso);
+  padding: 28px 0;
+  margin-top: 24px;
+  font-size: 14px;
+}
+
+.footer a { color: var(--peach); }
+
+/* ─── Practice Deck (learn.html) ─── */
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.deck-card {
+  background: var(--surface);
+  border: 1.5px solid var(--rule-strong);
+  border-top: 4px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.deck-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.grade-btn {
+  flex: 1 1 130px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper);
+  font-family: var(--font-cond);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grade-btn.strong.active { background: var(--green); border-color: var(--green); color: #fff; }
+.grade-btn.partial.active { background: #a86b2d; border-color: #a86b2d; color: #fff; }
+.grade-btn.review.active { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+.step-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.step-dot {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-dot.current { border-color: var(--ink); background: var(--espresso); color: #fff; }
+.step-dot.g-strong { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.step-dot.g-partial { border-color: #a86b2d; background: var(--peach-soft); color: #7a4b19; }
+.step-dot.g-review { border-color: var(--rust); background: var(--rust-soft); color: var(--rust-dark); }
+.step-dot.current.g-strong,
+.step-dot.current.g-partial,
+.step-dot.current.g-review { box-shadow: 0 0 0 2px var(--ink); }
+
+/* ─── Responsive ─── */
+@media (max-width: 980px) {
+  .hero-grid, .explorer-grid, .toy-grid, .deck-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px; }
+  .detail-sheet, .toy-panel, .deck-card { padding: 16px; }
+  .masthead-main { padding: 10px 0; }
+}
+
+/* ─── Print Study Sheet ─── */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .masthead-top, .nav-actions, .limits-section, .theme-rail, .tabs-bar,
+  .modal-scrim, .toy-section, .filter-bar, .pin-btn, .footer, .no-print {
+    display: none !important;
+  }
+  .masthead { position: static; border-bottom: 2px solid #000; background: #fff; }
+  .explorer-grid { display: block; }
+  .detail-sheet { border: 1px solid #000; padding: 14pt; background: #fff; }
+  .callout { break-inside: avoid; }
+  .table-wrap { overflow: visible; border: 1px solid #000; }
+  table { min-width: 0; font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="wrap masthead-top-inner">
+        <span>Signal Desk Studio · Active Learning Workbench · small-language-models-production-serving-concepts-research</span>
+        <span class="gov-seal">
+          <span class="gov-dot" aria-hidden="true"></span>
+          DRAFT_ONLY · claims_allowed: false
+        </span>
+      </div>
+    </div>
+    <div class="wrap masthead-main">
+      <a class="brand" href="index.html">
+        <span class="brand-kicker">Small Language Models &amp; Production Serving</span>
+        <span class="brand-title">Transfer-Puzzle Practice Deck</span>
+      </a>
+      <nav class="nav-actions" aria-label="Workbench navigation">
+        <a class="btn" href="index.html">← Back to Reader</a>
+        <button type="button" class="btn" id="resetProgressBtn">Reset Grades</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="wrap">
+        <div class="step-strip" id="stepStrip" aria-label="Practice cards"></div>
+
+        <div class="deck-grid">
+          <article class="deck-card" id="deckCard" aria-live="polite"></article>
+
+          <aside class="toy-panel" aria-label="Mastery Progress">
+            <p class="eyebrow">Local Mastery Tracker</p>
+            <h2 style="font-family:var(--font-serif);font-size:22px;margin:0 0 12px;">SVG Mastery Ring</h2>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Mastery percentage ring">
+                <circle cx="80" cy="80" r="64" fill="none" stroke="#ece4d5" stroke-width="14" />
+                <circle id="masteryArc" cx="80" cy="80" r="64" fill="none" stroke="#456657" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="402.12" stroke-dashoffset="402.12"
+                  transform="rotate(-90 80 80)" style="transition:stroke-dashoffset 280ms ease;" />
+                <text id="masteryPct" x="80" y="77" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="34" font-weight="700" fill="#1d1815">0%</text>
+                <text id="masterySub" x="80" y="99" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#635c53">0 / 8 Strong</text>
+              </svg>
+              <div class="metrics-grid" style="width:100%;" id="masteryCounts"></div>
+              <p style="font-size:13px;color:var(--muted);margin:0;text-align:center;">
+                Grades and draft answers persist in <code>localStorage</code>. Score <strong>Strong</strong> on all 8 SLM serving transfer puzzles to close the ring.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section toy-section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live Workbench Companion · Labs 06–08</p>
+            <h2>SLM+LLM Routing &amp; $/M-Token Unit Economics Live Toy</h2>
+          </div>
+          <span class="badge badge-rust">Disproof Trips: SLM QPS &lt; 0.72 Breakeven OR Quality &lt; 88% OR VRAM &gt; 24 GB</span>
+        </div>
+
+        <div class="toy-grid" id="learnToy">
+          <div class="toy-panel">
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="l-share">SLM Routed Traffic Share (%)</label>
+                <span class="slider-val" data-val="share">70% SLM / 30% LLM</span>
+              </div>
+              <input id="l-share" data-slider="share" type="range" min="0" max="100" step="5" value="70" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="l-qps">Query Rate (QPS)</label>
+                <span class="slider-val" data-val="qps">10.0 QPS</span>
+              </div>
+              <input id="l-qps" data-slider="qps" type="range" min="0.2" max="40.0" step="0.2" value="10.0" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-row">
+                <label class="slider-label" for="l-bits">Quantization Bits (4 / 8 / 16)</label>
+                <span class="slider-val" data-val="bits">8-bit (FP8 / INT8)</span>
+              </div>
+              <input id="l-bits" data-slider="bits" type="range" min="0" max="2" step="1" value="1" />
+            </div>
+          </div>
+          <div class="toy-panel">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 220 122" width="220" height="122" role="img" aria-label="SLM Routing and Unit Economics Falsifier Gauge">
+                <path d="M 22 105 A 88 88 0 0 1 82 22" fill="none" stroke="#456657" stroke-width="14" stroke-linecap="round" />
+                <path d="M 86 21 A 88 88 0 0 1 138 22" fill="none" stroke="#e3b98f" stroke-width="14" />
+                <path d="M 142 23 A 88 88 0 0 1 198 105" fill="none" stroke="#c8522a" stroke-width="14" stroke-linecap="round" />
+                <g data-gauge-needle transform="rotate(-30 110 105)">
+                  <line x1="110" y1="105" x2="110" y2="28" stroke="#1d1815" stroke-width="3.5" stroke-linecap="round" />
+                  <circle cx="110" cy="105" r="7" fill="#1d1815" />
+                </g>
+                <text x="110" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#635c53" data-gauge-score></text>
+              </svg>
+              <div class="trip-banner trip-safe" data-trip-banner></div>
+              <div class="metrics-grid" style="width:100%;" data-toy-metrics></div>
+              <svg data-trace-svg viewBox="0 0 420 136" width="100%" height="136" style="background:var(--paper);border:1px solid var(--rule);border-radius:4px;"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+      <span><strong>Signal Desk Studio</strong> · Active Learning Workbench · <code>draft_awaiting_meaning_review</code> · <code>claims_allowed: false</code></span>
+      <a href="index.html">← Return to SLM Serving Reader</a>
+    </div>
+  </footer>
+
+  <script id="learnData" type="application/json">{"repo":"small-language-models-production-serving-concepts-research","course_url":"https://arxiv.org/abs/2506.02153","generated_at":"2026-12-09 16:29 UTC","governance":{"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"seal_text":"DRAFT_ONLY · claims_allowed: false"},"limits":[{"id":"information","label":"Information","short":"Synthetic signal & salient channels","desc":"Teacher-noise filtering in synthetic curricula (Phi-4 plurality) and preserving the ~1% activation-salient weight channels under 4-bit/3-bit quantization (AWQ)."},{"id":"waiting_or_movement","label":"Waiting / Movement","short":"HBM bandwidth & TP all-reduce","desc":"Memory-bandwidth-bound autoregressive weight loading (~1 FLOP/Byte in FP16), multi-GPU tensor-parallel all-reduce stalls, and P99 queueing delay under batch saturation."},{"id":"feedback_or_delay","label":"Feedback / Delay","short":"Multi-step draft drift & cascades","desc":"Autoregressive feature drift across speculative drafting steps (EAGLE-3 training-time test) and sequential latency/calibration drift in multi-model cascades."},{"id":"sample_support","label":"Sample Support","short":"Overtraining & hybrid KV layout","desc":"Multi-trillion-token data efficiency (11T–36T tokens) and hybrid local/global attention or Mamba-2 layouts that compress 128K–262K context KV caches."},{"id":"boundary_constraint","label":"Boundary Constraint","short":"RAM/VRAM ceilings & phone thermals","desc":"Hard 8–24 GB edge/single-GPU memory ceilings, native MXFP4/NVFP4 envelopes, mobile thermal throttling, and NPU prefill/decode asymmetry."},{"id":"incentive_or_proxy_gap","label":"Incentive / Proxy Gap","short":"Generalist capex & OOD routers","desc":"Centralized LLM capex (~$57B) vs. narrow repetitive agentic subtasks, and preference-trained routers (RouteLLM) degrading below random under OOD query shift."}],"themes":[{"index":1,"num":"01","slug":"01-slm-architecture-and-data-efficiency","short_label":"01 · SLM Architecture And Data Efficiency","id":"course_concept:01-slm-architecture-and-data-efficiency","title":"SLM Architecture & Data Efficiency","question_and_purpose":"How can a compact language model with ten times fewer weights match a giant model from two years earlier on coding and math?","everyday_words":["practice","memory","shortcut","budget","lookup"],"layer_1_plain_answer":"A small model closes the gap through far more curated practice and leaner memory shortcuts during reading. Instead of checking every past word at every layer, it mixes short local windows with a few wide checks to stay inside a tight memory budget. That trick breaks down when a task demands rare trivia lookup that cannot fit inside a tiny weight budget.","answer_changing_condition":"When a workload requires recalling obscure long-tail facts or relies on serving runtimes that lack optimized Mamba-2/linear-attention kernels, dense models or external retrieval (e.g., RETRO) are still required.","boundary":"When a workload requires recalling obscure long-tail facts or relies on serving runtimes that lack optimized Mamba-2/linear-attention kernels, dense models or external retrieval (e.g., RETRO) are still required.","why_ladder":{"what_changed":"Modern 1B–14B SLMs replace uniform dense attention stacks and compute-optimal token budgets with heavily over-trained curated corpora (11T–36T tokens) and hybrid layer layouts (local/global attention, Gated DeltaNet, Mamba-2, or small-active MoE).","why_it_helps":"Curated multi-trillion-token practice packs dense task patterns into every active weight, while interleaving local windows or linear-state layers cuts the per-token KV-cache bytes that must be stored and streamed at long context.","why_that_matters":"Production serving is paid per inference token rather than per training token, so shifting effort into training sample_support and compact state lets a 3B–9B model fit on a single 16–24 GB GPU at 128K–262K context.","fundamental_limit":"sample_support","simple_picture":"A pocket field guide revised ten times by master editors beats a dusty five-volume encyclopedia on everyday repairs, as long as you keep a slim index instead of photocopying every page you read.","disproof_test":"Train a hybrid-layer 4B model and a uniform 4B model on identical curated token counts and measure sustained 128K-context throughput and benchmark scores; if the hybrid shows no KV-memory or throughput gain, or if tripling curated tokens yields zero gain on held-out coding and math, the explanation fails."},"familiar_situation":{"example":"A seasoned line cook working from a compact, heavily practiced station with a short ticket rail outperforms a novice chef surrounded by ten shelves of rarely used appliances.","what_analogy_does_not_preserve":"A human cook can ask a colleague or open a recipe book on the fly, whereas a standalone SLM's fixed weight count caps how many rare world facts it can recall without external retrieval."},"concepts":[{"word":"practice","meaning":"The volume and quality of curated training examples a small model sees before deployment."},{"word":"memory","meaning":"The working notes a model stores for earlier words while reading a long document."},{"word":"shortcut","meaning":"Skipping full word-by-word cross-checking on most layers by using local windows or running summaries."},{"word":"budget","meaning":"The fixed ceiling on active weights and GPU memory available when serving one user."},{"word":"lookup","meaning":"Recalling rare, specific world facts that were only seen a few times during training."}],"relationships":["Curated multi-trillion-token practice increases task capability per active parameter without adding inference FLOPs.","Interleaving local attention or linear-state layers reduces KV-cache growth as context length scales to 128K–262K tokens.","Small active parameter budgets force a trade-off between procedural reasoning skills and long-tail factual lookup."],"mechanism":["Curate and weight high-signal web, math, and code corpora (e.g., Nemotron-CLIMB, MobileLLM-R1, Qwen3 36T tokens).","Interleave low-state layers (sliding-window attention, Gated DeltaNet, or Mamba-2) with sparse full-attention layers, or route tokens to a small subset of MoE experts.","Serve the compact active footprint on a single consumer or edge GPU where memory bandwidth and KV-cache capacity set latency."],"precise_terms":[{"term":"Over-training beyond Chinchilla ratio","plain_anchor":"giving a small model far more curated practice tokens to minimize serving cost rather than training cost"},{"term":"Hybrid SSM / Local-Global Attention","plain_anchor":"mixing short local windows or running-summary layers with a few wide full-attention checks"},{"term":"KV-Cache Footprint","plain_anchor":"the working memory stored for earlier tokens during long-context reading"},{"term":"Small-Active Mixture-of-Experts (MoE)","plain_anchor":"activating only a small slice of total weights per token to stay within the compute budget"}],"evidence":{"source":"raw-material/auto-ingested/slm-survey-2501-05465.txt","source_sha256":"96300574940a7792b73b4d9115dfa4d752a84ba73a3f22edcf788fdf22c322d3","inspection_scope":"selected_sections_read","source_spans":["Table 1 & Table 2: 7 of 13 2025–2026 SLMs interleave layer types (Gemma 4 E4B 35 local + 7 global, Qwen3.5-9B 24 Gated DeltaNet + 8 attention, Nemotron Nano 9B v2 27 Mamba-2 + 4 attention + 25 MLP).","§2.1.1 & §3.4.3: Qwen3 trained on 36T tokens; MobileLLM-R1 uses 2T curated tokens (11.7% of Qwen3) to reach 15.5 on AIME at 950M.","§3.5.2: Nemotron Nano 2 (9B pruned from 12B) fits 128K context on one A10G GPU at up to 6x throughput over Qwen3-8B."],"verification_script":"labs/lab01_slm_architecture_scaling.py","what_proof_does_not_establish":"Vendor-reported model-card scores in the living survey (e.g., Qwen3.5-9B, Gemma 4) have not been independently reproduced, and effective-size parity does not hold constant test-time compute or training token budgets."},"challenge":"Objection: Isn't a 26B MoE model with 4B active parameters really a large model in disguise? Check: Measure both active FLOPs per token and total VRAM footprint (e.g., MXFP4 16 GB fit); if memory capacity is the binding constraint on a 4 GB phone, total parameter count still disqualifies it even when active FLOPs are small.","transfer":{"scenario":"A mobile engineering team needs a 128K-context code assistant that runs on a 16 GB workstation GPU and handles 10x more daily queries than training cost.","question":"Should they pick a uniform 14B dense transformer trained on 2T tokens or a 9B hybrid local/linear-attention model trained on 20T curated tokens, and what runtime risk must they verify first?"},"rubric":{"strong":"Chooses the 9B over-trained hybrid because curated sample support boosts coding skill without adding decode FLOPs and hybrid layers cap 128K KV-cache memory, while checking whether the target serving runtime has optimized kernels for its non-attention layers.","partial":"Picks the 9B model purely because 9B is smaller than 14B without connecting KV-cache growth at 128K context or kernel compatibility.","misconception":"Assumes the 14B dense model is always better because more parameters automatically dominate regardless of training token support or KV-cache memory."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/01-slm-architecture-and-data-efficiency.json","lab":{"lab_id":"lab01_slm_architecture_scaling","topic":"SLM Architecture & Data Efficiency","fundamental_limit":"sample_support","metrics":{"context_tokens":131072,"uniform_mha_kv_gb":64.0,"uniform_gqa_kv_gb":17.0,"gemma4_e4b_hybrid_kv_gb":3.534,"nemotron_nano_9b_v2_hybrid_kv_gb":2.007,"gemma4_vs_uniform_gqa_reduction_x":4.81,"nemotron_vs_uniform_gqa_reduction_x":8.47},"takeaway":"At 128K context, interleaving local/global attention (Gemma 4 E4B: 3.53 GB) or Mamba-2 + sparse attention (Nemotron Nano 9B v2: 2.01 GB) cuts KV-cache memory by 4.8x–8.5x versus uniform GQA (17.00 GB), keeping 128K serving inside a single 16–24 GB GPU."},"notebooklm":[{"filename":"01-slm-architecture-and-data-efficiency-clean-writeup.md","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-clean-writeup.md","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"clean_writeup","bytes":3421},{"filename":"01-slm-architecture-and-data-efficiency-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-notebooklm-source.md","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"notebooklm_source","bytes":10568},{"filename":"01-slm-architecture-and-data-efficiency-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-podcast-prompt.txt","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"podcast_prompt","bytes":429}]},{"index":2,"num":"02","slug":"02-knowledge-distillation-and-synthetic-data","short_label":"02 · Knowledge Distillation And Synthetic Data","id":"course_concept:02-knowledge-distillation-and-synthetic-data","title":"Knowledge Distillation & Synthetic Data","question_and_purpose":"How can a smaller student model beat its own larger teacher on hard math and science problems?","everyday_words":["steps","drafts","filter","teacher","facts"],"layer_1_plain_answer":"Raw web pages hide the middle steps of reasoning, making left-to-right learning noisy for a small model. By rewriting real problems into clear step-by-step drafts and using a strict filter to keep only verified solutions, a student learns denser signal than one teacher reply holds. This advantage flips on broad trivia because small models still lack space to memorize rare facts.","answer_changing_condition":"Synthetic reasoning data does not cure parametric memorization limits (Phi-4 scores 3.0 on SimpleQA vs GPT-4o's 39.4), and sub-3B students suffer a learnability gap on overly long teacher chains of thought.","boundary":"Synthetic reasoning data does not cure parametric memorization limits (Phi-4 scores 3.0 on SimpleQA vs GPT-4o's 39.4), and sub-3B students suffer a learnability gap on overly long teacher chains of thought.","why_ladder":{"what_changed":"Phi-4 and modern distillation pipelines replace raw web pretraining and single-pass teacher imitation with curated organic seeds, plurality difficulty filtering, self-revision loops, instruction reversal, execution-checked synthetic traces, and on-policy student rollout feedback.","why_it_helps":"Each synthetic token explicitly reveals the causal reasoning step conditioned on prior tokens and removes ambiguous or wrong answers before training, increasing usable teaching information per token while matching inference-time prompt formats.","why_that_matters":"Limited model capacity and training compute can spend every gradient update on high-signal reasoning chains instead of absorbing unedited web noise, directly loosening the information bottleneck per training token.","fundamental_limit":"information","simple_picture":"A student studying a workbook where every problem is checked by tests and rewritten into clear steps can outscore the professor who scribbled messy notes on a chalkboard.","disproof_test":"Train two identical 14B models on the same token count—one on unfiltered teacher outputs and one on plurality-filtered, execution-verified, self-revised synthetic traces from organic seeds; if held-out fresh competition math (e.g., post-cutoff AMC) shows no gain, the explanation is false."},"familiar_situation":{"example":"A chess player studying 1,000 annotated grandmaster games with computer-checked variations improves faster than one watching 10,000 unannotated blitz games.","what_analogy_does_not_preserve":"A chess engine verifies every move with exact rules, whereas open-ended text synthesis lacks an exact checker outside code and math, allowing teacher errors or style biases to leak in."},"concepts":[{"word":"steps","meaning":"Explicit intermediate reasoning moves written in linear order rather than skipped."},{"word":"drafts","meaning":"Synthetic solutions generated and revised from real seed problems."},{"word":"filter","meaning":"Plurality voting, rubric critique, and code execution checks that drop trivial, ambiguous, or wrong examples."},{"word":"teacher","meaning":"A stronger or specialized model used to generate explanations, logits, or revision critiques."},{"word":"facts","meaning":"Arbitrary world knowledge that must be memorized rather than derived step by step."}],"relationships":["Curated organic seeds preserve topic diversity while synthetic rewriting exposes hidden intermediate reasoning steps.","Plurality filtering and execution tests remove both trivial and broken traces, raising information density per token.","Teacher-student capacity gaps and off-policy drift cap gains for very small students (<=3B) unless mixed or on-policy distillation is used."],"mechanism":["Extract high-depth organic seeds and questions from web, books, and code via two-stage quality filtering.","Generate multiple candidate solutions, keep medium-difficulty items via plurality agreement, and refine via self-revision, instruction reversal, and execution tests.","Train the student across pretraining, midtraining, and pivotal-token DPO (or on-policy rollout distillation) to align training traces with inference behavior."],"precise_terms":[{"term":"Plurality-Filtered Rejection Sampling","plain_anchor":"using majority agreement across independent drafts as a filter to keep medium-difficulty verified problems"},{"term":"Instruction Reversal","plain_anchor":"generating problem prompts from existing code and keeping pairs that faithfully regenerate the code"},{"term":"On-Policy Distillation","plain_anchor":"scoring the student's own generated drafts with teacher feedback so training matches inference"},{"term":"Small-Model Learnability Gap","plain_anchor":"the point where a very small student cannot absorb long teacher reasoning steps without mixed shorter traces"}],"evidence":{"source":"raw-material/auto-ingested/phi4-technical-report-2412-08905.txt","source_sha256":"acf6eae02a56f9ce6cadb01856bbe7e10d8de216019f156f7c7bad6ee9157759","inspection_scope":"selected_sections_read","source_spans":["Table 1: Phi-4 (14B) beats teacher GPT-4o on GPQA (56.1 vs 50.6) and MATH (80.4 vs 74.6), but scores 3.0 vs 39.4 on SimpleQA.","Figure 1: Phi-4 averages 91.8/150 on fresh Nov 2024 AMC 10/12 tests, ruling out simple benchmark contamination.","§2.2–2.3: ~400B synthetic tokens across 50 dataset types; organic questions outperform purely synthetic questions in ablations."],"verification_script":"labs/lab02_knowledge_distillation_synthetic.py","what_proof_does_not_establish":"Phi-4's STEM gains do not prove that synthetic data can replace organic seed diversity or expand long-tail factual memorization without retrieval."},"challenge":"Objection: If a student only mimics a teacher, isn't it mathematically impossible for the student to exceed the teacher? Check: Phi-4 does not merely copy single teacher samples; multi-sample plurality filtering, self-revision rubrics, and execution tests select higher-precision traces than a single greedy teacher pass.","transfer":{"scenario":"A biotech team wants to train a 3B SQL-and-assay assistant using traces from a 70B reasoning model, and plans to drop all real user queries in favor of 100% model-generated questions.","question":"Predict two failure modes in their plan and name the two guards needed to fix them."},"rubric":{"strong":"Predicts diversity collapse from dropping organic seed queries and a small-model learnability gap on long 70B reasoning traces; guards with curated real query seeds, execution/plurality verification, and mixed-length or on-policy distillation.","partial":"Warns that synthetic data might be noisy or biased without identifying the organic-seed requirement or the 3B learnability gap.","misconception":"Assumes a stronger 70B teacher and 100% synthetic questions automatically produce the best possible 3B student."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/02-knowledge-distillation-and-synthetic-data.json","lab":{"lab_id":"lab02_knowledge_distillation_synthetic","topic":"Knowledge Distillation & Synthetic Data","fundamental_limit":"information","metrics":{"seed_problems":2000,"samples_per_seed":5,"single_pass_teacher_accuracy":0.6215,"plurality_filtered_kept_count":826,"plurality_filtered_accuracy":0.8196,"accuracy_gain_over_single_pass_pp":19.81,"medium_difficulty_signal_share":0.6646},"takeaway":"Plurality filtering (keeping 3–4/5 agreement and dropping unanimous-trivial or scattered-ambiguous items) raises synthetic label accuracy from 62.2% to 82.0% (+19.8 pp) while concentrating 66.5% of retained tokens on medium-difficulty reasoning seeds."},"notebooklm":[{"filename":"02-knowledge-distillation-and-synthetic-data-clean-writeup.md","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-clean-writeup.md","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"clean_writeup","bytes":3269},{"filename":"02-knowledge-distillation-and-synthetic-data-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-notebooklm-source.md","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"notebooklm_source","bytes":9658},{"filename":"02-knowledge-distillation-and-synthetic-data-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-podcast-prompt.txt","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"podcast_prompt","bytes":431}]},{"index":3,"num":"03","slug":"03-post-training-quantization-awq-fp4","short_label":"03 · Post Training Quantization AWQ FP4","id":"course_concept:03-post-training-quantization-awq-fp4","title":"Post-Training Quantization: AWQ, INT4 & FP4","question_and_purpose":"Why does shrinking every model weight to three or four bits wreck answers unless you protect one tiny percent of channels?","everyday_words":["rounding","signal","scale","channel","bits"],"layer_1_plain_answer":"Every weight error gets multiplied by the incoming signal passing through that channel. When a few channels carry huge signals, rough rounding in fewer bits turns tiny weight noise into broken outputs. Scaling those vital channels up before rounding keeps them sharp in uniform bits, unless you push the scale so high that every other channel loses detail.","answer_changing_condition":"Over-scaling (e.g., s=4 on OPT-6.7B) enlarges group max Delta' in 21.2% of groups and degrades non-salient channels; additionally, sub-4-bit precision (<=3 bits) carries substantial accuracy risk on small reasoning models and hard multi-step tasks.","boundary":"Over-scaling (e.g., s=4 on OPT-6.7B) enlarges group max Delta' in 21.2% of groups and degrades non-salient channels; additionally, sub-4-bit precision (<=3 bits) carries substantial accuracy risk on small reasoning models and hard multi-step tasks.","why_ladder":{"what_changed":"AWQ identifies the top 0.1%–1% salient weight channels using average input activation magnitudes (not weight norms) and applies a grid-searched per-channel scale s = s_X^alpha (fused inversely as 1/s into the prior layer) before uniform low-bit weight rounding.","why_it_helps":"Output error equals Delta * RoundErr * x, so channels with large activations x dominate total distortion; scaling w by s > 1 while dividing x by s shrinks salient-channel relative error by (Delta'/Delta) * (1/s) without mixed-precision memory fragmentation or calibration-set regression.","why_that_matters":"LLM decoding is memory-bandwidth bound with 79x–1700x more weight reads than activation reads, so preserving salient information inside uniform 4-bit weights lets fused kernels cut DRAM traffic ~4x and deliver 3.2–3.3x measured speedup on edge GPUs.","fundamental_limit":"information","simple_picture":"Before photocopying a contract on a coarse printer, you zoom in slightly on the tiny interest-rate clause so its digits stay readable, while shrinking the surrounding margin only enough that the rest of the page stays legible.","disproof_test":"Select the 1% protected channels by weight L2-norm instead of activation magnitude on INT3-g128 OPT-6.7B, or push the scale factor to s=4; if weight-norm selection matches activation-based selection or s=4 beats s=2, the mechanism is wrong."},"familiar_situation":{"example":"A sound engineer boosts a quiet vocal mic before recording onto a low-bit cassette and turns the playback knob down by the same factor, keeping tape hiss away from the voice.","what_analogy_does_not_preserve":"Boosting one audio track does not alter the bit grid of neighboring tracks, whereas boosting a salient weight channel inside a shared 128-weight group can raise the group maximum Delta' and add rounding noise to non-salient channels."},"concepts":[{"word":"rounding","meaning":"Snapping high-precision weights onto a coarse grid of fewer discrete numbers."},{"word":"signal","meaning":"The live input activation value flowing through a layer during inference."},{"word":"scale","meaning":"A per-channel multiplier applied to weights before rounding and undone on the incoming signal."},{"word":"channel","meaning":"One input feature lane shared across a column of weights."},{"word":"bits","meaning":"The storage budget (such as 4 bits instead of 16 bits) allocated to each stored weight."}],"relationships":["Large input activation magnitudes amplify weight rounding errors directly into layer output errors.","Per-channel scaling trades a small possible increase in group range Delta' against a 1/s drop in salient-channel error.","Uniform low-bit storage eliminates mixed-precision branching so fused kernels convert memory reduction into wall-clock speedup."],"mechanism":["Collect average per-channel activation magnitudes s_X offline on a small general calibration sample without backpropagation.","Grid-search a single exponent alpha in [0, 1] for s = s_X^alpha to minimize layer output MSE under group-wise INT3/INT4 rounding.","Fuse diag(s)^-1 into the preceding normalization or linear layer and pack uniform low-bit weights for on-the-fly fused dequantization (e.g., TinyChat, vLLM, TensorRT-LLM)."],"precise_terms":[{"term":"Activation-aware Weight Quantization (AWQ)","plain_anchor":"choosing which channels to scale up before rounding by measuring live input signal size instead of weight size"},{"term":"W4A16 Weight-Only Quantization","plain_anchor":"storing weights in 4 bits while keeping live signals in 16 bits to cut memory traffic during token generation"},{"term":"Group-Wise Quantization Scaler (Delta)","plain_anchor":"the step size set by the largest weight in a 128-weight block"},{"term":"MXFP4 / NVFP4","plain_anchor":"native 4-bit floating-point storage formats that fit 20B–26B sparse models inside 16–20 GB of memory"}],"evidence":{"source":"raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt","source_sha256":"1caf3363986e0594f8e4e063a98f94b0d705064b4d3916492923fde80cfa855e","inspection_scope":"selected_sections_read","source_spans":["Table 1: On OPT-6.7B (INT3-g128), keeping 1% channels in FP16 by activation cuts PPL from 23.54 (RTN) to 11.39; selecting by weight norm gives 22.37.","Table 2 & 3: Scaling salient channels by s=2 cuts OPT-6.7B PPL to 11.92 (only 8.2% groups change Delta), while s=4 degrades to 12.36 (21.2% change Delta); AWQ reaches 11.39.","Figure 3 & §1: Decode arithmetic intensity rises 4x (W16A16 -> W4A16); TinyChat yields 3.2–3.3x measured speedup over FP16."],"verification_script":"labs/lab03_ptq_awq_outlier_channels.py","what_proof_does_not_establish":"AWQ's W4A16/INT3 language-modeling perplexity recovery does not guarantee lossless sub-4-bit reasoning accuracy on long chain-of-thought SLMs, nor does it yield speedup without fused dequantization kernels."},"challenge":"Objection: Why not just keep the top 1% of weights in FP16 and compress the rest to INT4? Check: Mixed-precision weights break aligned SIMD/GPU memory coalescing and add branch overhead, erasing the hardware speedup that uniform 4-bit packing with per-channel scaling preserves.","transfer":{"scenario":"An edge-AI engineer compresses a 7B model to 3 bits by sorting weight columns by largest weight norm and multiplying the top 1% by a fixed factor of 8 before rounding.","question":"Predict why accuracy will still collapse and name the two corrections required."},"rubric":{"strong":"Predicts two failures: weight norm misses high-activation salient channels, and a fixed scale of 8 inflates group max Delta' across blocks and ruins non-salient channels; fixes by ranking channels via activation magnitude and grid-searching alpha in [0, 1] to balance salient vs non-salient MSE.","partial":"Notes that scaling by 8 is too aggressive or that activations matter, without identifying both the channel-selection error and the group-scaler Delta' trade-off.","misconception":"Believes the largest-magnitude weights are always the most important weights to protect during low-bit rounding."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/03-post-training-quantization-awq-fp4.json","lab":{"lab_id":"lab03_ptq_awq_outlier_channels","topic":"Post-Training Quantization: AWQ, INT4 & FP4","fundamental_limit":"information","metrics":{"rtn_int3_mse":4.6744,"weight_norm_1pct_fp16_mse":4.6224,"activation_1pct_fp16_mse":2.0035,"awq_best_alpha":0.25,"awq_uniform_int3_mse":2.9115,"overscale_s6_mse":10.4239,"overscale_groups_changing_delta_pct":67.2,"awq_mse_reduction_vs_rtn_x":1.61},"takeaway":"Protecting 1% channels by weight norm barely reduces INT3 MSE (4.67 -> 4.62), whereas uniform INT3 AWQ per-channel scaling (alpha=0.25) cuts MSE 1.6x to 2.91 without mixed-precision hardware; over-scaling (s=6) inflates group max Delta in 67.2% of groups and degrades MSE back to 10.42."},"notebooklm":[{"filename":"03-post-training-quantization-awq-fp4-clean-writeup.md","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-clean-writeup.md","theme_slug":"03-post-training-quantization-awq-fp4","kind":"clean_writeup","bytes":3446},{"filename":"03-post-training-quantization-awq-fp4-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-notebooklm-source.md","theme_slug":"03-post-training-quantization-awq-fp4","kind":"notebooklm_source","bytes":9592},{"filename":"03-post-training-quantization-awq-fp4-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-podcast-prompt.txt","theme_slug":"03-post-training-quantization-awq-fp4","kind":"podcast_prompt","bytes":435}]},{"index":4,"num":"04","slug":"04-speculative-drafting-with-slms-eagle3","short_label":"04 · Speculative Drafting With SLMS EAGLE3","id":"course_concept:04-speculative-drafting-with-slms-eagle3","title":"Speculative Drafting with SLMs & EAGLE-3","question_and_purpose":"How can a tiny helper guess several words ahead so a giant model writes up to six times faster without changing a single final answer?","everyday_words":["guess","check","wait","clues","match"],"layer_1_plain_answer":"Normally a big model must wait to read all its weights just to pick one next word. A fast helper writes several words as a guess using deep clues from the big model, and the big model runs one parallel check to keep every exact match. Speed gains vanish whenever the helper stops matching the big model's choices.","answer_changing_condition":"When domain shift or high temperature lowers per-token acceptance rate toward zero, or when very large compute-bound batches leave no spare FLOPs for tree verification, speculative drafting adds overhead instead of speedup.","boundary":"When domain shift or high temperature lowers per-token acceptance rate toward zero, or when very large compute-bound batches leave no spare FLOPs for tree verification, speculative drafting adds overhead instead of speedup.","why_ladder":{"what_changed":"EAGLE-3 drops the feature-prediction loss constraint used in EAGLE/EAGLE-2, fuses low-, mid-, and high-layer target hidden states into the drafter, and runs multi-step rollout during training ('training-time test') so the draft head predicts tokens directly.","why_it_helps":"Removing the feature-matching constraint stops choking draft expressiveness as training data grows, multi-layer clues give the drafter context beyond the immediate next token, and feeding the drafter's own step-1 outputs back during training eliminates train-to-test rollout drift.","why_that_matters":"Serial autoregressive decoding pays a full target-model weight-read delay per token; raising multi-step draft acceptance length amortizes one target-model verification pass across multiple accepted tokens, cutting feedback_or_delay up to 6.5x at batch 1 and raising throughput 1.38x at batch 64.","fundamental_limit":"feedback_or_delay","simple_picture":"A junior clerk drafts the next five words of a judge's ruling using notes from the whole case file, and the judge approves all five in one glance instead of dictating word by word.","disproof_test":"Scale training data 8x for EAGLE-2 (with feature loss), EAGLE without feature loss (no training-time test), and EAGLE-3; if EAGLE-3 fails to increase step-2 acceptance rate (1-alpha) or fails to beat EAGLE-2's accept length as data scales, the explanation fails."},"familiar_situation":{"example":"A fast typist predicts the rest of a colleague's email sentence so the colleague can hit Tab once to accept four words instead of typing each keystroke one by one.","what_analogy_does_not_preserve":"Autocomplete can subtly change what a human would have written, whereas lossless speculative verification uses rejection sampling to guarantee the exact same probability distribution as the target model alone."},"concepts":[{"word":"guess","meaning":"A short tree or chain of proposed next tokens generated cheaply by a small drafter."},{"word":"check","meaning":"A single parallel forward pass of the target model that scores all proposed tokens at once."},{"word":"wait","meaning":"The serial memory-read delay incurred when a large model generates only one token per pass."},{"word":"clues","meaning":"Low-, middle-, and high-layer internal representations fused from the target model."},{"word":"match","meaning":"A draft token accepted under exact target-distribution verification."}],"relationships":["Serial autoregressive generation causes memory-read wait per token, which parallel verification converts into multi-token acceptance.","Feature-prediction loss restricts draft capacity and flattens data scaling; removing it without training-time test causes step-2 rollout drift.","Combining multi-layer target clues with training-time test restores data scaling for draft acceptance length."],"mechanism":["Concatenate low, middle, and high hidden states (l, m, h) from the target model's previous forward pass and project them to a fused feature vector g.","Run a single-layer Transformer drafter with sampled token embeddings to propose a dynamic context-aware draft tree, reusing its own outputs a_t at multi-step depths.","Verify the entire draft tree in one parallel target forward pass using tree attention and lossless acceptance probability min(1, p / p_hat)."],"precise_terms":[{"term":"Lossless Speculative Sampling","plain_anchor":"letting a small helper guess ahead and running one parallel check that guarantees an exact match to the target distribution"},{"term":"Training-Time Test","plain_anchor":"feeding the drafter's own multi-step guesses back into itself during training so step-2 inputs match live inference"},{"term":"Multi-Layer Feature Fusion","plain_anchor":"combining low, middle, and high internal clues from the target model instead of only its final layer"},{"term":"Dynamic Draft Tree & Tree Attention","plain_anchor":"pruning low-confidence guess branches and checking surviving branches together in one target pass"}],"evidence":{"source":"raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt","source_sha256":"a60df2c2155c02208525083d702da9e4dabe484835e90aec4c454a215ce57a5e","inspection_scope":"selected_sections_read","source_spans":["Abstract & §1: EAGLE-3 achieves up to 6.5x speedup (~1.4x over EAGLE-2 at batch 1) and 1.38x (40%) throughput gain at batch size 64 in SGLang.","Figure 1 & Figure 4: Scaling training data 1x->8x steadily raises EAGLE-3 accept length and speedup, while EAGLE-2 plateaus and naive l_fea removal collapses step-2 acceptance (1-alpha).","§3.1–3.2: Multi-layer fusion (l, m, h -> 3k -> FC -> k) + direct token prediction + training-time test."],"verification_script":"labs/lab04_slm_speculative_eagle3.py","what_proof_does_not_establish":"EAGLE-3 requires access to target-model internal hidden states and target-specific draft training; its reported SGLang batch-64 gain does not imply unbounded speedup at arbitrarily large compute-saturated batch sizes."},"challenge":"Objection: Doesn't speculative decoding always hurt throughput at large batch sizes because verifying rejected tokens wastes GPU compute? Check: In SGLang at batch size 64, EAGLE-3's high acceptance length and dynamic tree pruning still deliver 1.38x throughput, though verification width must shrink once the GPU becomes fully compute-bound.","transfer":{"scenario":"A serving team removes the feature-reconstruction loss from their EAGLE-style drafter and trains it on 8x more logs using only single-step teacher-forced inputs.","question":"Predict what happens to step-1 vs step-2 draft acceptance rates at inference time, and name the missing training change."},"rubric":{"strong":"Predicts step-1 acceptance (0-alpha) rises while step-2 acceptance (1-alpha) collapses due to input distribution drift from unconstrained draft outputs; names training-time test (multi-step rollout feedback during training) plus multi-layer feature fusion.","partial":"Predicts multi-step accuracy will drop without explaining the step-1 vs step-2 split or naming training-time test.","misconception":"Assumes 8x more training data and removing the feature constraint will automatically improve all draft steps."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/04-speculative-drafting-with-slms-eagle3.json","lab":{"lab_id":"lab04_slm_speculative_eagle3","topic":"Speculative Drafting with SLMs & EAGLE-3","fundamental_limit":"feedback_or_delay","metrics":{"eagle2_accept_len_1x_to_8x":[2.97,3.03],"naive_no_fea_accept_len_8x":2.05,"eagle3_accept_len_1x_to_8x":[3.31,4.17],"eagle2_speedup_b1":2.35,"naive_no_fea_speedup_b1":1.59,"eagle3_speedup_b1":3.23,"eagle3_over_eagle2_ratio":1.37,"eagle3_throughput_gain_b64":1.41,"domain_shift_speedup_failure":0.91},"takeaway":"Removing feature loss without training-time test stalls accept length at 2.05 (1.59x speedup) due to step-2 drift; EAGLE-3 scales accept length from 3.31 to 4.17 (3.23x at B=1, 1.41x at B=64), while severe domain shift drops speedup below 1.0x (0.91x)."},"notebooklm":[{"filename":"04-speculative-drafting-with-slms-eagle3-clean-writeup.md","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-clean-writeup.md","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"clean_writeup","bytes":3383},{"filename":"04-speculative-drafting-with-slms-eagle3-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-notebooklm-source.md","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"notebooklm_source","bytes":10060},{"filename":"04-speculative-drafting-with-slms-eagle3-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-podcast-prompt.txt","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"podcast_prompt","bytes":438}]},{"index":5,"num":"05","slug":"05-slms-for-agentic-ai-and-tool-use","short_label":"05 · SLMS For Agentic AI And Tool Use","id":"slm_serving:05-slms-for-agentic-ai-and-tool-use","title":"SLMs for Agentic AI and Tool Use","question_and_purpose":"Why do software helpers keep hiring one giant generalist brain for every tiny routine form-filling step, and when can a small trained helper take over safely?","everyday_words":["routine","specialist","generalist","format","escalate"],"layer_1_plain_answer":"Most software helpers repeat narrow routine jobs that need one exact format, not open-ended conversation. A small specialist trained on past work logs handles those repeated steps faster and cheaper, while keeping a generalist ready to escalate rare hard cases. This breaks down when a task demands open-ended planning or fresh outside judgment instead of a repeated pattern.","answer_changing_condition":"When an agent mostly performs unscripted multi-step planning, relies on broad unindexed factual recall, or has traffic too low to keep specialist serving endpoints utilized, a singleton generalist API can still win on reliability or total cost.","boundary":"When an agent mostly performs unscripted multi-step planning, relies on broad unindexed factual recall, or has traffic too low to keep specialist serving endpoints utilized, a singleton generalist API can still win on reliability or total cost.","why_ladder":{"what_changed":"Replace a single generalist large language model across every agent step with fine-tuned specialist small language models (under 10B parameters) for recurring narrow tool-calling subtasks, while reserving the large model for rare complex planning via a six-step log-cluster-finetune conversion loop.","why_it_helps":"Each routine agent call reads far fewer weights from memory, runs on a single chip without cross-chip communication, and locks onto one strict tool output format instead of juggling dozens of general conversational styles.","why_that_matters":"It closes the incentive and proxy gap where teams pick giant models by broad open-domain leaderboards and centralized cloud billing habits, paying 10 to 30 times more compute and energy per call than narrow agentic subtasks require.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"A busy hospital does not ask its chief brain surgeon to type every patient intake form; trained clerks fill the standard forms quickly and pass only unusual cases to the surgeon.","disproof_test":"Take a production agent trace, fine-tune a 7B-8B specialist on 10k-100k anonymized routine tool calls, and run A/B end-to-end task completion; if schema validity or episode completion drops below the generalist baseline on the clustered routine steps, or if total serving cost including endpoint idle time exceeds the generalist API, the conversion claim fails."},"familiar_situation":{"example":"A restaurant kitchen where line cooks handle repeated menu items from fixed recipes while the head chef steps in only for custom dietary requests or unexpected ingredient shortages.","what_analogy_does_not_preserve":"A human line cook can spot an absurd order using everyday common sense, whereas a fine-tuned small model can emit a syntactically valid but semantically wrong tool call if the input drifts outside its training cluster."},"concepts":[{"word":"routine","meaning":"A repeated, narrow step with predictable inputs and a small set of valid outputs."},{"word":"specialist","meaning":"A compact helper trained specifically on one recurring job rather than every possible topic."},{"word":"generalist","meaning":"A large all-purpose helper that can handle rare, open-ended questions at much higher cost."},{"word":"format","meaning":"The exact structure and field order downstream software expects so it does not crash."},{"word":"escalate","meaning":"Handing an unusual or ambiguous request up to the bigger generalist helper."}],"relationships":["Task decomposition breaks an open-ended user goal into narrow routine steps whose fixed format makes specialist substitution feasible.","Centralized cloud billing habits and generalist leaderboard proxies cause teams to overpay for routine steps even when specialists match task reliability."],"mechanism":["Log non-interactive agent prompts, tool calls, and outcomes through an encrypted, anonymized pipeline.","Strip sensitive fields and cluster 10k-100k logged calls to isolate recurring narrow subtasks.","Select a compact model per cluster and fine-tune it with parameter-efficient adapters or teacher distillation on the strict target format.","Deploy the specialist as the default for those clusters, escalate novel or multi-step planning calls to a generalist, and retrain periodically as traffic shifts."],"precise_terms":[{"term":"Small Language Model (SLM, WD1)","plain_anchor":"a compact specialist model (typically under 10B parameters as of 2025) that fits on a consumer device with practical single-user latency"},{"term":"Heterogeneous Agentic System","plain_anchor":"an agent that routes routine steps to small specialists and escalates complex planning to a large generalist"},{"term":"LLM-to-SLM Agent Conversion Algorithm (S1-S6)","plain_anchor":"the six-step loop of logging calls, filtering private data, clustering routine jobs, picking small models, fine-tuning, and iterating"},{"term":"Behavioral Alignment","plain_anchor":"locking a model to emit one exact tool-call format without stray conversational text"}],"evidence":{"source":"raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt","inspection_scope":"complete_source_read","what_proof_does_not_establish":"The paper is a position paper whose 40% (Open Operator), 60% (MetaGPT), and 70% (Cradle) replacement ratios in Appendix B are qualitative architectural estimates rather than controlled end-to-end production A/B benchmarks, and Section 4.2 notes that ops and utilization economics remain case-specific.","source_sha256":"b402a1964717b246b462671a85e3f70a771a438b0cf2813cf13467447ef5f130"},"challenge":"A skeptic argues that a large model's broader world understanding will always beat a small model even on narrow steps; check by measuring end-to-end tool-call accuracy on clustered production traces after fine-tuning an 8B specialist on 10k-100k logged examples rather than comparing zero-shot generalist leaderboard scores.","transfer":{"scenario":"A logistics company runs an automated shipping desk that reads 50,000 warehouse emails a day: 75% are standard tracking-number updates following three carrier templates, while 25% are messy customs disputes. Engineering currently pays one expensive senior legal-grade AI service to process all 50,000 emails.","question":"Predict what happens if the company trains a small specialist on 50,000 cleaned past emails to handle the three standard templates while escalating disputes, and name the guard needed so customs disputes are not silently mishandled."},"rubric":{"strong":"Predicts a large cost and latency drop on the 75% standard updates with tighter format compliance, and names a confidence or cluster-membership gate plus periodic retraining so novel customs disputes escalate to the generalist rather than being forced into a standard template.","partial":"Recognizes that a smaller model will cut costs on standard emails but omits the escalation gate or the need to filter private data and retrain when carrier templates change.","misconception":"Assumes replacing the large model means using the small model for all 100% of emails, or assumes the large model must always be kept for every step because it scores higher on general exams."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/05-slms-for-agentic-ai-and-tool-use.json","lab":{"lab_id":"lab05_slm_agentic_conversion","topic":"Heterogeneous Agentic Trace Conversion (SLM vs Frontier LLM)","fundamental_limit":"incentive_or_proxy_gap","metrics":{"metagpt_cost_reduction_pct":54.0,"metagpt_latency_speedup_x":2.04,"cradle_cost_reduction_pct":63.0,"cradle_breakeven_episodes":257},"takeaway":"Verified metrics: metagpt_cost_reduction_pct=54.0, metagpt_latency_speedup_x=2.04, cradle_cost_reduction_pct=63.0, cradle_breakeven_episodes=257."},"notebooklm":[{"filename":"05-slms-for-agentic-ai-and-tool-use-clean-writeup.md","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-clean-writeup.md","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"clean_writeup","bytes":3870},{"filename":"05-slms-for-agentic-ai-and-tool-use-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-notebooklm-source.md","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"notebooklm_source","bytes":14542},{"filename":"05-slms-for-agentic-ai-and-tool-use-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-podcast-prompt.txt","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"podcast_prompt","bytes":435}]},{"index":6,"num":"06","slug":"06-heterogeneous-routing-and-cascades-routellm","short_label":"06 · Heterogeneous Routing And Cascades ROUTELLM","id":"slm_serving:06-heterogeneous-routing-and-cascades-routellm","title":"Heterogeneous Routing and Cascades (RouteLLM)","question_and_purpose":"How can a fast front-desk sorter decide before answering whether a cheap helper will match an expensive expert, and when does that sorter backfire?","everyday_words":["sorter","threshold","cheap","expert","mismatch"],"layer_1_plain_answer":"A trained sorter scores each incoming question before any answer is written and compares that score against a cost threshold. Simple questions go to the cheap helper and hard ones go to the expert, cutting costs while keeping most of the expert's quality. When live questions mismatch the sorter's training examples, however, it sends hard questions to the cheap helper and performs worse than a coin flip.","answer_changing_condition":"Pre-generation routers trained only on general chat preferences degrade to random or worse-than-random on out-of-distribution domains (such as math or academic multiple-choice) until augmented with in-domain examples, and no single router architecture wins across every benchmark.","boundary":"Pre-generation routers trained only on general chat preferences degrade to random or worse-than-random on out-of-distribution domains (such as math or academic multiple-choice) until augmented with in-domain examples, and no single router architecture wins across every benchmark.","why_ladder":{"what_changed":"Learn a pre-generation binary win-prediction router from human preference battles augmented with small in-domain golden or judge-labeled examples, then apply a tunable probability threshold alpha to send each query to either a weak or strong model in a single inference call.","why_it_helps":"Invoking only one model per query avoids the extra waiting time of sequential cascades or multi-model ensembles, while learning query-level win probabilities sends easy prompts to models that cost up to 50 to 100 times less per token.","why_that_matters":"It directly targets the proxy gap between a cheap pre-generation difficulty score and true answer quality, showing that routing saves over 2x to 3.66x only when the router's preference training set actually overlaps the target query distribution.","fundamental_limit":"incentive_or_proxy_gap","simple_picture":"An emergency room triage nurse glances at each patient's intake sheet to send sprains to a quick clinic and chest pain to a specialist—saving hours unless a new illness arrives with unfamiliar symptoms that fool the nurse.","disproof_test":"Sweep the cost threshold alpha on a held-out, decontaminated benchmark and compute Average Performance Gap Recovered (APGR) against a random router (0.50); if APGR falls at or below 0.50—as RouteLLM observed on unaugmented GSM8K (0.438-0.475)—the router is failing to beat chance."},"familiar_situation":{"example":"A customer support dispatcher who reads the first line of a ticket and assigns routine password resets to junior agents while sending billing disputes to senior specialists based on a strict cutoff score.","what_analogy_does_not_preserve":"A human dispatcher can ask a quick clarifying question before assigning a ticket, whereas a pre-generation router commits to one model from the prompt text alone without seeing a draft answer."},"concepts":[{"word":"sorter","meaning":"A lightweight decision model that predicts which helper will win on a question before generating an answer."},{"word":"threshold","meaning":"The tunable cutoff score that trades off how often the expensive expert is called against how much quality is kept."},{"word":"cheap","meaning":"A smaller model whose token price is tens of times lower than a frontier model."},{"word":"expert","meaning":"A large, high-cost model reserved for complex queries where the smaller model falls short."},{"word":"mismatch","meaning":"A gap between the topics in the sorter's training data and the live queries it must route."}],"relationships":["Raising the cost threshold routes more queries to the cheap model, reducing spend while risking quality loss on borderline prompts.","Higher similarity between the preference training data and live queries causes the sorter's win-probability proxy to stay calibrated and beat random routing."],"mechanism":["Collect pairwise human preference labels (such as 65k Chatbot Arena comparisons) and group models into strong and weak tiers to overcome label sparsity.","Augment the preference set with a small batch of in-domain golden-labeled or LLM-judge-labeled comparisons to bridge distribution mismatch.","Train a win-prediction model (matrix factorization, similarity-weighted ranking, BERT, or a small causal model) to output the probability that the strong model beats the weak model.","At serving time, route a query to the strong model only when its predicted win probability meets or exceeds threshold alpha."],"precise_terms":[{"term":"Win Prediction Model P_theta(win_s | q)","plain_anchor":"the lightweight sorter that estimates how likely the expert is to beat the cheap helper on a given prompt"},{"term":"Performance Gap Recovered (PGR) & APGR","plain_anchor":"how much of the quality gap between the cheap helper and expert is kept across cost budgets (0.50 equals random routing)"},{"term":"Call-Performance Threshold (CPT)","plain_anchor":"the minimum share of expert calls needed to reach a target quality level"},{"term":"Benchmark-Dataset Similarity S(B, D_pref)","plain_anchor":"a score measuring how closely live queries match the sorter's training examples"}],"evidence":{"source":"raw-material/auto-ingested/routellm-cascade-routing-2406-18665.txt","inspection_scope":"complete_source_read","what_proof_does_not_establish":"Evaluations are limited to binary strong/weak routing on short single-turn prompts (average 95 input and 264 output tokens) across three benchmarks (MT Bench, MMLU, GSM8K); multi-turn agent trajectories, N-way routing across many models, and online distribution drift are not proven.","source_sha256":"fb43c19b4091b3e3f196409d1a93aea2ee9cb679e08fe0edd33b7788c1ea5951"},"challenge":"A skeptic claims routing overhead and retraining costs erase any savings whenever you swap in newer models; check Table 4 and Table 7, where matrix factorization runs at 155.16 requests/s ($3.32 per million requests, under 0.4% of GPT-4 spend) and transfers without retraining to unseen Claude 3 and Llama 3.1 pairs.","transfer":{"scenario":"A fintech support team deploys an off-the-shelf chat router trained on public consumer conversations to split queries between a small open model and a frontier model for tax-compliance questions. After launch, their cost drops 50% but customer error rates jump higher than simply picking models at random.","question":"Explain why the router performed worse than random and state the minimal data intervention required to fix it without replacing the serving stack."},"rubric":{"strong":"Identifies distribution mismatch between public chat preference data and specialized tax queries (causing miscalibrated win probabilities), and prescribes augmenting the router with a small in-domain set (roughly 1k-2k golden or judge-labeled tax pairs) and re-measuring APGR against random.","partial":"Notices that the router is sending hard tax questions to the cheap model and suggests lowering the threshold, without diagnosing the training-domain mismatch or recommending in-domain augmentation.","misconception":"Concludes that the small model is useless for tax support or that a bigger router model alone will fix out-of-distribution routing without in-domain preference labels."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/06-heterogeneous-routing-and-cascades-routellm.json","lab":{"lab_id":"lab06_heterogeneous_routing_cascades","topic":"RouteLLM Binary Threshold Sweep & OOD Distribution-Shift Penalty","fundamental_limit":"incentive_or_proxy_gap","metrics":{"in_domain_apgr":0.7692,"in_domain_cpt50_pct":22.5,"in_domain_cost_saving_cpt50_x":4.3,"ood_shifted_apgr":0.4791,"ood_augmented_apgr":0.6952},"takeaway":"Verified metrics: in_domain_apgr=0.7692, in_domain_cpt50_pct=22.5, in_domain_cost_saving_cpt50_x=4.3, ood_shifted_apgr=0.4791, ood_augmented_apgr=0.6952."},"notebooklm":[{"filename":"06-heterogeneous-routing-and-cascades-routellm-clean-writeup.md","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-clean-writeup.md","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"clean_writeup","bytes":3773},{"filename":"06-heterogeneous-routing-and-cascades-routellm-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-notebooklm-source.md","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"notebooklm_source","bytes":13463},{"filename":"06-heterogeneous-routing-and-cascades-routellm-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-podcast-prompt.txt","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"podcast_prompt","bytes":448}]},{"index":7,"num":"07","slug":"07-on-device-and-edge-slm-serving","short_label":"07 · On Device And Edge SLM Serving","id":"slm_serving:07-on-device-and-edge-slm-serving","title":"On-Device and Edge SLM Serving","question_and_purpose":"Why does a small language model that looks tiny on paper still run out of memory or slow to a crawl after two turns on a smartphone?","everyday_words":["memory","bandwidth","heat","precision","ceiling"],"layer_1_plain_answer":"Running a model directly on a phone or laptop hits three hard physical walls: total memory, memory bandwidth, and chip heat. Lowering weight precision and shrinking conversation history lets the model fit under the memory ceiling and stream faster. Even then, heat buildup forces phones to slow down sharply within just a couple of back-and-forth turns.","answer_changing_condition":"Sub-4-bit quantization degrades reasoning accuracy sharply on smaller models, sparse mixture-of-experts models still hit RAM ceilings via total stored weights unless streamed from flash, and mobile NPU offloading can increase energy use by up to 51% while trailing CPUs in prefill.","boundary":"Sub-4-bit quantization degrades reasoning accuracy sharply on smaller models, sparse mixture-of-experts models still hit RAM ceilings via total stored weights unless streamed from flash, and mobile NPU offloading can increase energy use by up to 51% while trailing CPUs in prefill.","why_ladder":{"what_changed":"Co-design on-device small models with 4-bit or lower-bit weight quantization (such as AWQ, MXFP4, or ternary weights), hybrid state-space or convolution layers that shrink attention cache growth, and hardware-aware runtimes instead of porting full-precision all-attention transformers.","why_it_helps":"Packing each weight into 4 bits cuts memory footprint and per-token memory reads by roughly 4 times, while replacing most full-attention layers with state-space or short-convolution layers prevents the conversation cache from ballooning at long context lengths.","why_that_matters":"It directly respects the hard physical boundary constraints of consumer devices—fixed 8 to 24 GB RAM ceilings, finite memory bandwidth per generated token, and strict thermal envelopes that throttle sustained mobile speed by nearly half within two iterations.","fundamental_limit":"boundary_constraint","simple_picture":"Cooking a multi-course meal in a tiny camper van kitchen: even if you shrink the ingredients to fit the mini-fridge, the narrow counter limits how fast you can plate dishes, and the small stove overheats if you run it nonstop.","disproof_test":"Measure sustained tokens per second, peak RAM, and energy across ten consecutive long-context turns on a target smartphone or 8 GB edge board; if throughput drops by 50% due to thermal throttling or memory overflows before target context length, cold-start benchmark claims do not hold in deployment."},"familiar_situation":{"example":"Streaming high-definition video on a phone over a metered cellular plan while the phone sits in direct sunlight: storage, pipe speed, and heat each impose a separate hard stop.","what_analogy_does_not_preserve":"Video streaming can drop resolution smoothly when the network slows, whereas exceeding device RAM crashes the language model outright and aggressive sub-4-bit compression causes abrupt reasoning errors."},"concepts":[{"word":"memory","meaning":"The fixed pool of fast workspace that must hold both the model weights and the active conversation history."},{"word":"bandwidth","meaning":"How many bytes per second can flow from memory into the processor to produce each next word."},{"word":"heat","meaning":"Thermal buildup in a compact battery-powered device that forces the chip to cut its speed."},{"word":"precision","meaning":"How many bits are used to store each model number—fewer bits shrink size and speed up reads."},{"word":"ceiling","meaning":"A hard physical limit that cannot be crossed without crashing or stalling."}],"relationships":["Cutting weight precision lowers both static memory occupancy and per-token memory bandwidth demand.","Longer conversation history expands attention cache memory until it collides with the device memory ceiling unless hybrid or shared-cache layers are used.","Sustained generation builds chip heat, which triggers thermal throttling and cuts real-world token speed far below cold-start peak speed."],"mechanism":["Budget total device RAM across OS reserve, quantized model weights, and maximum conversation cache size.","Compress weights to 4-bit (or lower with quantization-aware training) while protecting salient channels so reasoning quality holds.","Replace most full-attention layers with state-space, linear-attention, or short-convolution layers to keep long-context cache memory small.","Profile sustained multi-turn throughput and energy on the real target CPU, GPU, or NPU rather than relying on cold-start peak speed."],"precise_terms":[{"term":"Activation-Aware Weight Quantization (AWQ)","plain_anchor":"4-bit weight compression that protects the top 0.1%-1% salient channels using activation magnitudes"},{"term":"KV-Cache Memory Footprint","plain_anchor":"the growing workspace memory needed to store prior conversation tokens during generation"},{"term":"Hybrid SSM / Gated DeltaNet Architecture","plain_anchor":"replacing most full-attention layers with fixed-state layers so 64K-token context fits in ~1.55 GiB instead of ~7.50 GiB"},{"term":"Thermal Throttling","plain_anchor":"chip heat buildup forcing a smartphone to lose nearly half its sustained token speed within two iterations"}],"evidence":{"source":"raw-material/auto-ingested/slm-survey-2501-05465.txt","inspection_scope":"selected_sections_read","what_proof_does_not_establish":"Hardware measurements cited in Section 4.5 (iPhone 16 Pro throttling, NPU vs. CPU prefill/decode ratios, and 10x framework gaps) are reported from individual empirical studies on specific chips and models (such as 4-bit Qwen2.5-1.5B) rather than a uniform controlled benchmark across all edge devices.","source_sha256":"96300574940a7792b73b4d9115dfa4d752a84ba73a3f22edcf788fdf22c322d3"},"challenge":"A mobile engineer assumes offloading a 2B model to the phone's NPU will automatically double speed and halve battery drain; check Section 4.5 of the survey, which reports CPUs beating NPUs in prefill by up to 1.6x, NPUs giving only 1.05-1.2x in decode, and aggressive NPU offloading raising energy use by up to 51%.","transfer":{"scenario":"An automotive team wants to run a 20B sparse mixture-of-experts model (3B active parameters per token) in 16-bit precision inside a car dashboard module that has 12 GB of total RAM available for AI.","question":"Predict whether the model will boot and run, explain which boundary constraint stops it despite having only 3B active parameters, and name two architectural or precision changes that could make it fit."},"rubric":{"strong":"Predicts an immediate out-of-memory failure because all 20B total weights (~40 GB in 16-bit) must be stored even though only 3B activate per token, and names 4-bit weight quantization (MXFP4/INT4, ~10 GB) plus on-demand flash streaming or switching to a smaller dense/hybrid model with bounded KV cache.","partial":"Recognizes the 12 GB RAM limit is exceeded and suggests 4-bit quantization, without distinguishing total stored parameters from active parameters or accounting for KV-cache headroom.","misconception":"Assumes that because only 3B parameters are active per token, the model only needs ~6 GB of RAM in 16-bit precision and will easily fit inside 12 GB."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/07-on-device-and-edge-slm-serving.json","lab":{"lab_id":"lab07_edge_on_device_slm_serving","topic":"On-Device & Edge SLM Serving: RAM Ceiling, KV-Cache & Thermal Throttling","fundamental_limit":"boundary_constraint","metrics":{"phone_3b_hybrid_int4_peak_tok_s":28.9,"phone_3b_hybrid_int4_sustained_tok_s":15.0,"phone_7b_int4_fits_4k":false,"laptop_16gb_moe20b_int4_fits_4k":true,"consumer_24gb_7b_int4_sustained_tok_s":163.5},"takeaway":"Verified metrics: phone_3b_hybrid_int4_peak_tok_s=28.9, phone_3b_hybrid_int4_sustained_tok_s=15.0, phone_7b_int4_fits_4k=False, laptop_16gb_moe20b_int4_fits_4k=True, consumer_24gb_7b_int4_sustained_tok_s=163.5."},"notebooklm":[{"filename":"07-on-device-and-edge-slm-serving-clean-writeup.md","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-clean-writeup.md","theme_slug":"07-on-device-and-edge-slm-serving","kind":"clean_writeup","bytes":3681},{"filename":"07-on-device-and-edge-slm-serving-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-notebooklm-source.md","theme_slug":"07-on-device-and-edge-slm-serving","kind":"notebooklm_source","bytes":12506},{"filename":"07-on-device-and-edge-slm-serving-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-podcast-prompt.txt","theme_slug":"07-on-device-and-edge-slm-serving","kind":"podcast_prompt","bytes":430}]},{"index":8,"num":"08","slug":"08-production-slm-unit-economics-and-slos","short_label":"08 · Production SLM Unit Economics And SLOS","id":"slm_serving:08-production-slm-unit-economics-and-slos","title":"Production SLM Unit Economics and SLOs","question_and_purpose":"Why can a small model running on one chip cut serving bills by ten to thirty times at high traffic, yet cost more per answer than a shared big model when traffic is slow?","everyday_words":["batch","queue","idle","waiting","budget"],"layer_1_plain_answer":"A small model fits on one chip with no cross-chip waiting, so packing many requests into one batch slashes cost per word under a strict speed budget. Once traffic fills the chip, however, extra requests pile up in a queue and break response-time promises. And if traffic is too low, paying for an idle dedicated chip costs more per word than a shared pay-per-use service.","answer_changing_condition":"Dedicated single-GPU SLM hosting loses on unit economics when average traffic is too low to amortize fixed GPU and engineering costs (AV2), or when an SLM requires vastly longer test-time reasoning chains whose memory-access cost erases the per-token price gap.","boundary":"Dedicated single-GPU SLM hosting loses on unit economics when average traffic is too low to amortize fixed GPU and engineering costs (AV2), or when an SLM requires vastly longer test-time reasoning chains whose memory-access cost erases the per-token price gap.","why_ladder":{"what_changed":"Host a 7B-9B small language model on a single GPU with continuous batching and multi-adapter sharing (such as S-LoRA or modular schedulers like Dynamo) instead of sharding a 70B-175B dense model across 4 to 8 GPUs.","why_it_helps":"Fitting all weights on one GPU eliminates cross-GPU all-reduce communication latency, moves roughly 10 times fewer weight bytes from memory per decode step, and leaves more memory for concurrent KV-cache slots so larger batches share one weight read.","why_that_matters":"It removes two physical waiting-and-movement bottlenecks—inter-GPU synchronization and massive weight streaming per token—driving a 10 to 30 times drop in saturated unit cost while staying inside interactive P99 TTFT and TPOT SLOs.","fundamental_limit":"waiting_or_movement","simple_picture":"Running a nimble 12-seat shuttle van instead of a 100-seat tour bus: when commuters fill the van every five minutes, cost per rider plunges and boarding is fast, but running a private van for one rider an hour costs more than buying a single bus ticket.","disproof_test":"Benchmark a single-GPU 8B SLM against a multi-GPU 70B LLM across a QPS sweep while enforcing fixed P99 TTFT and TPOT SLOs; if the SLM fails to deliver lower $/1M tokens at SLO-compliant saturation, or if actual production QPS sits below the idle-GPU break-even point against a serverless API, self-hosting the SLM loses."},"familiar_situation":{"example":"Owning a dedicated commercial espresso machine versus buying coffee by the cup: fixed hourly ownership beats per-cup pricing only once daily cup volume passes the break-even line, and overloading the machine creates a long customer queue.","what_analogy_does_not_preserve":"An espresso machine makes one drink at a time, whereas a GPU serves a batch of requests in parallel by amortizing a single weight read across the whole batch until compute or memory saturates."},"concepts":[{"word":"batch","meaning":"A group of active user requests processed together so one weight read serves many tokens at once."},{"word":"queue","meaning":"The line of incoming requests waiting for space when active batches or memory slots are full."},{"word":"idle","meaning":"Paid hardware sitting unused during low traffic, which inflates the real cost of every served word."},{"word":"waiting","meaning":"Time lost moving weights from memory, syncing across chips, or sitting in a request line."},{"word":"budget","meaning":"The maximum allowed response delay (first-word wait and per-word pace) promised to users."}],"relationships":["Single-GPU residency eliminates cross-chip waiting and shrinks weight-movement time per decode step.","Higher batch size amortizes weight movement and lowers unit cost until queuing delay violates the latency budget.","Low traffic leaves dedicated hardware idle, reversing the unit-cost advantage relative to a shared per-token API."],"mechanism":["Place the quantized 7B-9B model on one GPU so decode steps incur zero tensor-parallel communication.","Use continuous batching to group concurrent requests up to the point where P99 TTFT and TPOT stay inside SLO limits.","Multiplex multiple specialized LoRA adapters onto the same base GPU so bursty narrow skills share hardware and avoid idle-GPU cost traps.","Track effective $/1M tokens at real production utilization rather than peak offline throughput."],"precise_terms":[{"term":"Time-to-First-Token (TTFT) & Time-Per-Output-Token (TPOT)","plain_anchor":"the two halves of the user speed budget: waiting for the first word (queue plus prompt read) and the pace of each following word"},{"term":"Continuous Batching Saturation","plain_anchor":"the batch size where grouping more requests stops lowering cost safely because queue waiting breaks latency promises"},{"term":"Single-GPU Residency vs. Tensor Parallelism","plain_anchor":"keeping all weights on one chip instead of splitting them across multiple chips that must wait on each other every layer"},{"term":"Idle-GPU Cost Inversion (AV2 / CA3)","plain_anchor":"the low-traffic zone where paying hourly for an underused specialist GPU costs more per token than a shared generalist API"}],"evidence":{"source":"raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt","inspection_scope":"complete_source_read","what_proof_does_not_establish":"The 10-30x cost advantage in Section 3.2 is a literature synthesis across latency, energy, and FLOPs rather than a single controlled P99 SLO benchmark, and Section 4.2 explicitly notes that the utilization and MLOps break-even against centralized APIs is case-specific.","source_sha256":"b402a1964717b246b462671a85e3f70a771a438b0cf2813cf13467447ef5f130"},"challenge":"A platform lead argues that self-hosting five separate specialist 8B SLMs on five dedicated GPUs will always be cheaper than one centralized LLM API; check Section 4.2 (CA3/CA4), which shows low per-endpoint utilization and ops overhead can invert TCO unless adapters are multiplexed onto shared GPUs.","transfer":{"scenario":"A startup deploys three separate fine-tuned 8B models on three dedicated 24 GB cloud GPUs ($1/hr each), but each model only receives 1 request per minute during business hours and zero overnight.","question":"Predict whether their effective $/1M tokens will beat a $1/1M-token serverless API, explain why, and name the serving architecture change that fixes the unit economics."},"rubric":{"strong":"Predicts that dedicated GPUs will be far more expensive per million tokens due to near-zero utilization (idle-GPU cost inversion), and recommends consolidating all three specialists as shared-base LoRA adapters (e.g., S-LoRA) on a single autoscaled GPU or using a pay-per-token endpoint until QPS crosses break-even.","partial":"Spots that the GPUs are mostly idle and waste money, but does not calculate utilization break-even or propose multi-adapter consolidation onto one shared GPU.","misconception":"Assumes an 8B model is always 10-30x cheaper to self-host than a larger API regardless of request volume or GPU utilization."},"revision_data":{"version":1,"review_status":"draft_awaiting_meaning_review","claims_allowed":false},"mml_rel_path":"mml/08-production-slm-unit-economics-and-slos.json","lab":{"lab_id":"lab08_production_slm_unit_economics","topic":"Production SLM vs Multi-GPU LLM Unit Economics & P99 SLOs","fundamental_limit":"waiting_or_movement","metrics":{"slm_max_slo_qps":40.0,"llm_max_slo_qps":5.0,"slm_best_slo_usd_per_m":0.0181,"llm_best_slo_usd_per_m":0.5787,"saturated_unit_cost_advantage_x":31.97,"slm_low_qps_0_2_usd_per_m":3.6169,"slm_breakeven_qps_vs_1usd_api":0.723},"takeaway":"Verified metrics: slm_max_slo_qps=40.0, llm_max_slo_qps=5.0, slm_best_slo_usd_per_m=0.0181, llm_best_slo_usd_per_m=0.5787, saturated_unit_cost_advantage_x=31.97."},"notebooklm":[{"filename":"08-production-slm-unit-economics-and-slos-clean-writeup.md","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-clean-writeup.md","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"clean_writeup","bytes":3688},{"filename":"08-production-slm-unit-economics-and-slos-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-notebooklm-source.md","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"notebooklm_source","bytes":12694},{"filename":"08-production-slm-unit-economics-and-slos-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-podcast-prompt.txt","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"podcast_prompt","bytes":438}]}],"ledger":[{"paper_id":"arxiv-2501-05465-slm-living-survey","title":"Small Language Models (SLMs) Can Still Pack a Punch: A Living Survey (Fall 2026 Edition 2026.4)","year":2026,"lens":"academia","institution_type":"academia","source_group":"primary_arxiv","theme":"SLM Architecture & Data Efficiency","subtheme":"Hybrid Attention/SSM Layouts, Overtraining & Effective Size (Punch Index)","fundamental_limit":"sample_support","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/slm-survey-2501-05465.txt","what_changed":"Surveyed ~300 papers on 1B–14B dense and small-active MoE models, tracking the shift to hybrid layer interleaving (local/global attention, Gated DeltaNet, Mamba-2), 11T–36T token overtraining, and the Punch Index across 22 SLM families (2024–2026).","measured_delta":"Hybrid and small-active MoE layouts account for 15 of 28 SLM releases from mid-2025 onward (8 of 14 in 2026), pairing 128K–262K native contexts with dramatic KV-cache reductions while lifting effective-size capability against known-size references.","where_it_breaks":"Vendor-reported model-card figures are not independently reproduced; sub-4-bit quantization degrades reasoning SLMs most severely on smaller models and harder tasks, and mobile thermal throttling cuts phone throughput nearly in half within two iterations.","verified_claims":["Surveys roughly 300 papers covering 1B–14B dense SLMs and small-active MoE models, adding a 22-family training-recipe matrix, a distillation family tree, and the Punch Index (arXiv:2501.05465v3, Fall 2026 edition 2026.4).","7 of 13 task-agnostic SLMs released in 2025–2026 interleave layer types, and 15 of 28 releases from mid-2025 onward use hybrid or small-active MoE layouts.","Mobile profiling of 4-bit Qwen2.5-1.5B shows iPhone 16 Pro loses nearly half its throughput within two iterations due to thermal throttling, while CPUs beat NPUs in prefill by up to 1.6x."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"96300574940a7792b73b4d9115dfa4d752a84ba73a3f22edcf788fdf22c322d3"},{"paper_id":"arxiv-2412-08905-phi4-technical-report","title":"Phi-4 Technical Report (Microsoft Research, arXiv:2412.08905)","year":2024,"lens":"industrial_lab","institution_type":"industrial_lab","source_group":"primary_arxiv","theme":"Knowledge Distillation & Synthetic Data","subtheme":"Plurality-Filtered Synthetic Data Curriculum & Post-Training","fundamental_limit":"information","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/phi4-technical-report-2412-08905.txt","what_changed":"Trained a 14B parameter model with minimal architectural change from Phi-3 by replacing raw web-dominated pretraining with strategically generated, plurality-filtered synthetic reasoning datasets and a structured post-training curriculum.","measured_delta":"Phi-4 (14B) substantially surpasses its own teacher model GPT-4o on graduate-level STEM QA (GPQA) and MATH benchmarks, demonstrating that curated synthetic data and post-training can exceed pure teacher distillation.","where_it_breaks":"Heavy reliance on synthetic generation requires careful filtering (such as plurality balancing) to avoid propagating teacher hallucinations or collapsing diversity; gains concentrate on STEM and structured reasoning rather than broad factual recall.","verified_claims":["Phi-4 is a 14B parameter model built with minimal architectural changes from Phi-3, centering its training recipe on synthetic data quality and curriculum design.","Synthetic STEM questions are filtered with a plurality-based technique to balance difficulty and filter out noisy or trivial teacher generations.","Phi-4 significantly exceeds its teacher GPT-4o on GPQA (graduate-level STEM Q&A) and MATH benchmarks, and is evaluated on November 2024 AMC 10/12 tests."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"acf6eae02a56f9ce6cadb01856bbe7e10d8de216019f156f7c7bad6ee9157759"},{"paper_id":"arxiv-2306-00978-awq-quantization","title":"AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration (MLSys 2024 Best Paper)","year":2024,"lens":"academia","institution_type":"academia","source_group":"primary_arxiv","theme":"Post-Training Quantization: AWQ, INT4 & FP4","subtheme":"Activation-Guided Salient Channel Scaling & TinyChat Kernel Fusion","fundamental_limit":"information","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt","what_changed":"Identified the ~1% salient weight channels by observing input activation magnitudes (not weight norms) and applied an equivalent per-channel scaling transformation (s = s_X^alpha) before uniform INT4/INT3 quantization, avoiding hardware-unfriendly mixed precision.","measured_delta":"Cuts OPT-6.7B INT3-g128 WikiText-2 perplexity from 23.54 (RTN) to 11.39 (near FP16's 10.86), raises decode arithmetic intensity 4x in W4A16, and delivers 3.2–3.3x measured speedup via TinyChat kernel fusion across desktop, laptop, and Jetson Orin GPUs.","where_it_breaks":"Over-scaling salient channels (e.g., s=4 on OPT-6.7B) inflates group max-scalers Delta in 21.2% of groups and degrades non-salient channels (PPL rises from 11.92 back to 12.36); naive 4-bit packing without fused dequantization kernels fails to realize theoretical 4x bandwidth gains.","verified_claims":["Weight memory access during decode is 79x larger than activation access in attention layers (134 MB vs 1.7 MB) and 1700x larger in FFN layers (271 MB vs 0.2 MB).","Protecting 0.1%–1% salient channels chosen by activation magnitude via equivalent per-channel scaling reduces OPT-6.7B INT3-g128 WikiText-2 perplexity from 23.54 to 11.39 without mixed-precision hardware.","TinyChat combines on-the-fly dequantization, platform-aware 4-bit packing, and kernel fusion to achieve 3.2–3.3x average speedup over HuggingFace FP16 (30 tok/s for 13B on an 8 GB laptop RTX 4070)."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"1caf3363986e0594f8e4e063a98f94b0d705064b4d3916492923fde80cfa855e"},{"paper_id":"arxiv-2503-01840-eagle3-speculative-decoding","title":"EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test (arXiv:2503.01840)","year":2025,"lens":"industrial_lab","institution_type":"industrial_lab","source_group":"primary_arxiv","theme":"Speculative Drafting with SLMs & EAGLE-3","subtheme":"Direct Token Prediction, Multi-Layer Feature Fusion & Training-Time Test","fundamental_limit":"feedback_or_delay","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt","what_changed":"Removed EAGLE's top-layer feature-prediction regression loss in favor of direct token prediction, fused low/mid/high target-model hidden layers, and simulated multi-step autoregressive drafting during training ('training-time test').","measured_delta":"Unlocks draft-model data scaling, reaching up to 6.5x latency speedup (~1.4x over EAGLE-2) at low batch sizes and 1.38x throughput improvement at large batch sizes across chat and reasoning models.","where_it_breaks":"Removing feature-prediction constraints without training-time test causes multi-step autoregressive feature drift; under severe out-of-domain shift where draft acceptance collapses, verification overhead can push net speedup below 1.0x.","verified_claims":["EAGLE-3 diagnoses EAGLE's data-scaling ceiling as arising from top-layer feature-prediction constraints.","Replaces feature regression with direct token prediction, multi-layer feature fusion, and training-time test to align training and multi-step inference distributions.","Achieves up to 6.5x speedup (~1.4x over EAGLE-2) and a 1.38x throughput improvement at higher concurrency while preserving lossless target-model output distributions."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"a60df2c2155c02208525083d702da9e4dabe484835e90aec4c454a215ce57a5e"},{"paper_id":"arxiv-2506-02153-nvidia-slm-agentic-ai","title":"Small Language Models are the Future of Agentic AI (NVIDIA Research, Full Text, arXiv:2506.02153v3)","year":2026,"lens":"industrial_lab","institution_type":"industrial_lab","source_group":"primary_arxiv","theme":"SLMs for Agentic AI and Tool Use","subtheme":"Heterogeneous Agentic Systems & 6-Step LLM-to-SLM Conversion","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/nvidia-slm-agentic-ai-2506-02153.txt","what_changed":"Formulated the position that repetitive, narrow, schema-bound agentic subtasks should default to specialized SLMs within heterogeneous SLM+LLM systems, backed by a 6-step LLM-to-SLM conversion algorithm driven by operational agent logs.","measured_delta":"Serving a 7B SLM is 10–30x cheaper in latency, energy, and FLOPs than a 70B–175B LLM; LoRA/DoRA specialization takes only a few GPU-hours, and case studies show 40%–70% of agentic LLM calls can be migrated to SLMs.","where_it_breaks":"Centralized generalist LLM hosting reflects ~USD 57B in cloud capex incentives, and open-ended, general-purpose conversational or long-horizon planning turns still require fallback to frontier LLMs.","verified_claims":["Argues that SLMs are sufficiently powerful, inherently more suitable, and necessarily more economical for most repetitive invocations in agentic AI systems.","Reports 10–30x lower latency, energy consumption, and FLOPs for a 7B SLM compared to a 70B–175B LLM, with minimal or zero multi-GPU tensor/pipeline parallelization overhead.","Identifies ~USD 57B in centralized generalist LLM cloud infrastructure investment as an adoption barrier and outlines a general LLM-to-SLM agent conversion algorithm."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"b402a1964717b246b462671a85e3f70a771a438b0cf2813cf13467447ef5f130"},{"paper_id":"arxiv-2506-02153-abstract-metadata","title":"arXiv:2506.02153v3 Official Abstract & Revision Record (Belcak et al., NVIDIA Research)","year":2026,"lens":"industrial_lab","institution_type":"industrial_lab","source_group":"primary_arxiv","theme":"SLMs for Agentic AI and Tool Use","subtheme":"Canonical Revision Provenance & Position Statement Anchor","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"complete_source_read","source_path":"raw-material/auto-ingested/https-arxiv-org-abs-2506-02153.txt","what_changed":"Captured the official arXiv landing-page metadata and abstract for arXiv:2506.02153 (submitted 2 Jun 2025 v1, last revised 22 Sep 2026 v3) as the canonical watch-URL anchor for the repository.","measured_delta":"Pins exact authorship (Peter Belcak, Greg Heinrich, Shizhe Diao, Yonggan Fu, Xin Dong, Saurav Muralidharan, Yingyan Celine Lin, Pavlo Molchanov) and v3 revision date to prevent version drift in automated ingestion.","where_it_breaks":"The abstract page alone contains only the high-level position statement without tables, equations, or empirical conversion benchmarks, so all quantitative claims must cross-reference the full-text PDF extraction.","verified_claims":["Records arXiv:2506.02153 submitted on 2 Jun 2025 (v1) and last revised 22 Sep 2026 (v3) in Computer Science > Artificial Intelligence.","Confirms all 8 authors led by Peter Belcak and Pavlo Molchanov and states the core thesis that heterogeneous agentic systems are the natural choice when general conversation is required."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"8c1d3df014788345fe720ae4b7bdbf094b640dd668f6c556efeb82d1219f4664"},{"paper_id":"arxiv-2406-18665-routellm-cascade-routing","title":"RouteLLM: Learning to Route LLMs with Preference Data (ICLR 2025, UC Berkeley / Anyscale / Canva)","year":2025,"lens":"academia","institution_type":"academia","source_group":"primary_arxiv","theme":"Heterogeneous Routing and Cascades (RouteLLM)","subtheme":"Preference-Trained Win-Probability Routing, APGR & CPT Thresholds","fundamental_limit":"incentive_or_proxy_gap","inspection_scope":"selected_sections_read","source_path":"raw-material/auto-ingested/routellm-cascade-routing-2406-18665.txt","what_changed":"Trained single-pass query routers predicting P_theta(win_strong | q) from Chatbot Arena human preference data plus data augmentation, dispatching each query once to either a strong or weak model via a tunable cost threshold alpha.","measured_delta":"Achieves over 2x cost reduction across MMLU, MT Bench, and GSM8K without sacrificing response quality, avoids sequential multi-model cascade latency, and generalizes to unseen strong/weak model pairs (citing >50x API spreads such as Claude-3 Haiku $1.25 vs Opus $75 per 1M output tokens).","where_it_breaks":"Under out-of-distribution query shift without domain augmentation (e.g., Arena-only router evaluated on GSM8K), router APGR can fall below random routing; poor calibration causes silent quality degradation or excessive escalation.","verified_claims":["Published at ICLR 2025 by UC Berkeley, Anyscale, and Canva (arXiv:2406.18665v4).","Formulates single-call binary routing using a learned win-probability estimator P_theta(win_strong | q) and cost threshold alpha in [0, 1], avoiding sequential cascade latency.","Reduces inference cost by over 2x without quality loss on public benchmarks and generalizes to model pairs unseen during router training."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"fb43c19b4091b3e3f196409d1a93aea2ee9cb679e08fe0edd33b7788c1ea5951"},{"paper_id":"frontier-01-gemma4-ministral3-granite42-landscape","title":"Frontier Source 01: Gemma 4, Ministral 3, and Granite 4.2 SLM Architecture Landscape","year":2026,"lens":"industrial_lab","institution_type":"industrial_lab","source_group":"frontier_source","theme":"SLM Architecture & Data Efficiency","subtheme":"Hybrid Local/Global Attention, Mamba-2, Cascade Distillation & MatFormer","fundamental_limit":"sample_support","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/01-gemma4-ministral3-granite42-slm-landscape.md","what_changed":"Synthesized architectural parameters across 2025–2026 frontier SLMs: Gemma 4 (35 local + 7 global layers, E2B/E4B MatFormer nesting), Ministral 3 (3B/8B/14B via Cascade Distillation), Granite 4.0/4.2 (36 Mamba-2 + 4 attention layers), Qwen3/3.5 (36T tokens, Gated DeltaNet), and Nemotron Nano 2 (9B pruned from 12B).","measured_delta":"Cuts long-context KV-cache footprints enough to fit 128K–262K contexts on single GPUs (e.g., Nemotron Nano 2 9B on a single A10G; Gemma 3n E2B/E4B in 2–3 GB memory footprints).","where_it_breaks":"Runtimes lacking Mamba-2 or DeltaNet kernels force fallback to dense transformer variants (e.g., Granite 4.0 Micro); vendor model-card numbers remain unverified independently.","verified_claims":["Gemma 4 E4B uses 42 layers (35 local + 7 global attention, window 512, 128K context, 262,144 vocab) and Gemma 4 12B trails Gemma 4 26B A4B on every reported benchmark except Tau2.","Ministral 3 (3B, 8B, 14B, Apache 2.0) is produced via Cascade Distillation from Mistral Small 3.1 rather than training each size from scratch.","Granite 4.0 pairs 36 Mamba-2 layers with 4 attention layers (H-Micro 3B, H-Tiny 7B/1B active), while Nemotron Nano 2 9B fits 128K-token inference on a single A10G GPU."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"d0b944df151b54b8b28d8de2b8af50e1e18a6fb69c08aec20376b1b6349ec739"},{"paper_id":"frontier-02-llamacpp-gguf-quantization","title":"Frontier Source 02: llama.cpp, GGUF, and Group-Wise Low-Bit Weight Quantization","year":2026,"lens":"industry","institution_type":"industry","source_group":"frontier_source","theme":"Post-Training Quantization: AWQ, INT4 & FP4","subtheme":"Group-Wise INT4/INT3, 1.58-Bit Ternary & Reasoning Sensitivity Boundaries","fundamental_limit":"information","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/02-llamacpp-gguf-quantization.md","what_changed":"Consolidated weight-only group-wise quantization economics (llama.cpp, exllama, FlexGen, group size 128), native 1.58-bit ternary models (BitNet b1.58 2B4T, EdgeRazor), and systematic reasoning-model quantization studies.","measured_delta":"W4A16 raises decode arithmetic intensity 4x (from ~1 to 4 FLOPs/Byte) and stays near-lossless alongside W8A8; EdgeRazor shrinks 1.58-bit Qwen3-0.6B from 1.11 GB to 0.19 GB with 15.16x faster decoding.","where_it_breaks":"Plain RTN INT3-g128 causes perplexity collapse (OPT-1.3B 14.62 -> 119.00), and sub-4-bit quantization introduces significant accuracy risk on 1.5B–70B reasoning models that worsens for smaller models and harder tasks.","verified_claims":["On an RTX 4090 running Llama-2-7B, 20-token decode takes 310 ms vs 10 ms for 200-token prefill because decode is memory-bandwidth bound at ~1 FLOP/Byte in W16A16.","BitNet Distillation yields up to 10x memory savings and 2.65x faster CPU inference; EdgeRazor compresses 1.58-bit Qwen3-0.6B to 0.19 GB.","Systematic evaluation on 1.5B–70B reasoning models shows W8A8 and W4A16 are near-lossless, whereas sub-4-bit widths carry steep accuracy risk on smaller models."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"c9e0a61b15eb750d97c611e65c877e29460dd0c4ef88e211dd338a16812b026e"},{"paper_id":"frontier-03-powerinfer-mlc-llm-edge-runtimes","title":"Frontier Source 03: Edge Runtimes — TinyChat, MLC-LLM, Flash-Offloaded MoE, and Mobile Thermal Limits","year":2026,"lens":"industry","institution_type":"industry","source_group":"frontier_source","theme":"On-Device and Edge SLM Serving","subtheme":"Fused 4-Bit Kernels, Storage-Prefetched MoE & Mobile Thermal/NPU Bottlenecks","fundamental_limit":"boundary_constraint","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/03-powerinfer-mlc-llm-edge-runtimes.md","what_changed":"Compiled empirical edge-runtime bottlenecks across TinyChat, MLC-LLM (TVM), ChatRTX, SmallThinker-4B-A0.6B (pre-attention flash expert prefetching), Apple Foundation Models (flash-offloaded sparse 20B), and mobile NPU/thermal profiling.","measured_delta":"TinyChat achieves 3.2–3.3x average speedup over FP16 and runs 13B at 30 tok/s on an 8 GB laptop RTX 4070; pre-attention routing hides flash latency for sparse edge MoE models.","where_it_breaks":"Thermal throttling halves iPhone 16 Pro throughput within two iterations; mobile CPUs beat NPUs in prefill by up to 1.6x, heavy NPU offloading raises energy use by up to 51%, and framework implementation gaps cause up to 10x NPU efficiency variance.","verified_claims":["TinyChat fuses on-the-fly dequantization and 4-bit packing to reach 3.2–3.3x speedup, fitting 4-bit SLMs onto an 8 GB / 15 W Jetson Orin Nano and Llama-2-70B onto a 64 GB Jetson Orin.","SmallThinker-4B-A0.6B prefetches experts from flash storage during attention using a pre-attention router and NoPE/RoPE hybrid sparse attention.","Mobile profiling shows NPUs deliver only 1.05–1.2x decode speedup, lag CPUs by up to 1.6x in prefill, and can raise energy consumption by up to 51%."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"ed85cc3f89c46b862ff64ddcced3b75afeeb95d4896fb1401643a714fa15f9c3"},{"paper_id":"frontier-04-torchao-llm-compressor-fp4-int4","title":"Frontier Source 04: Production 4-Bit Formats — AWQ INT4, MXFP4, and NVFP4","year":2026,"lens":"industry","institution_type":"industry","source_group":"frontier_source","theme":"Post-Training Quantization: AWQ, INT4 & FP4","subtheme":"Serving-Engine AWQ Adoption & Native MXFP4 / NVFP4 Memory Envelopes","fundamental_limit":"boundary_constraint","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/04-torchao-llm-compressor-fp4-int4.md","what_changed":"Tracked the production transition from post-training AWQ W4A16 (across vLLM, TensorRT-LLM, LMDeploy, Vertex AI, SageMaker) to native 4-bit floating-point release/training formats (MXFP4 in gpt-oss-20b; NVFP4 in Inkling 2 Mini).","measured_delta":"Native MXFP4 fits 20B-total MoE weights inside 16 GB VRAM (gpt-oss-20b) and NVFP4 keeps 26.4B-total / 3.4B-active Inkling 2 Mini around ~20 GB; moderate AWQ scaling (s=2) cuts salient-channel error to 0.519x while changing Delta in only 8.2% of groups.","where_it_breaks":"Pushing per-channel scale too high (s=4) changes Delta in 21.2% of groups (Delta'/Delta = 1.213) and degrades PPL; single-GPU deployability is bounded by hard 16–24 GB VRAM ceilings rather than raw parameter count.","verified_claims":["AWQ W4A16 is integrated across HuggingFace Transformers, TensorRT-LLM, DirectML, Vertex AI, Intel Neural Compressor, SageMaker, AMD, FastChat, vLLM, and LMDeploy.","On OPT-6.7B, AWQ scaling s=2 changes Delta in 8.2% of groups (Delta'/Delta = 1.038, PPL 23.54 -> 11.92), whereas s=4 changes 21.2% of groups (PPL rises to 12.36).","gpt-oss-20b ships MoE weights in MXFP4 to fit inside 16 GB, and Inkling 2 Mini (26.4B total, 3.4B active) trains and serves expert weights in NVFP4 at ~20 GB."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"9d73b30ce062d69f10ba208bb70df918d6161bd1ea78e877c88d8fca6f030a1a"},{"paper_id":"frontier-05-slm-llm-routing-and-cascades","title":"Frontier Source 05: SLM + LLM Routing, Cascades, and System-1 Decision Models","year":2026,"lens":"academia","institution_type":"academia","source_group":"frontier_source","theme":"Heterogeneous Routing and Cascades (RouteLLM)","subtheme":"Step-Level Agent Routing (Switchcraft, AgentRouter) & System-1 Calibration Audits","fundamental_limit":"feedback_or_delay","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/05-slm-llm-routing-and-cascades.md","what_changed":"Compared single-pass preference routers (RouteLLM, Arch-Router), step-level agent routers (Switchcraft, AgentRouter, SATER), and calibrated System-1 decision models with frontier fallback (AnyS1, JEV-as-a-Judge).","measured_delta":"AgentRouter reports 72% cost reduction at 97.3% frontier quality; Switchcraft reaches 78.3% tool-call accuracy at 59% lower cost; AnyS1 cuts episode cost 75–91% and model-call time 63–92%.","where_it_breaks":"Zero-shot System-1 routers failed to beat chance on agent-harness decision points in one audit; small System-1 models rarely succeed in closed-loop System1-Arena tasks, and typed decision models show position-swap and CALM bias on 3–8 of 12 tests.","verified_claims":["Frontier-only agents spend 60–80% of their token budget on steps that smaller models handle equally well (AgentRouter: 72% cost cut, 97.3% quality retention).","AnyS1 compiles >1,000 skills into a calibrated 4B System-1 model with frontier fallback, reducing episode cost by 75–91% and model-call time by 63–92%.","Audits reveal zero-shot System-1 routers can fail to beat chance on harness decisions and exhibit position-swap and CALM bias on 3–8 of 12 tests despite good calibration."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"70717bf67141e6e47f60063d77916ef13df0293a9e7e3573712e0ad20dbaafd2"},{"paper_id":"frontier-06-enterprise-slm-unit-economics","title":"Frontier Source 06: Enterprise SLM Unit Economics and Heterogeneous Agentic Deployment","year":2026,"lens":"industry","institution_type":"industry","source_group":"frontier_source","theme":"Production SLM Unit Economics and SLOs","subtheme":"10–30x Serving Ratios, $9–$42 RL Specialization & Agentic Migration Flywheel","fundamental_limit":"waiting_or_movement","inspection_scope":"complete_source_read","source_path":"raw-material/frontier-sources/06-enterprise-slm-unit-economics.md","what_changed":"Quantified end-to-end enterprise SLM unit economics combining serving FLOPs/energy ratios, commercial API price spreads, low-cost GRPO/LoRA specialization, and log-driven LLM-to-SLM migration.","measured_delta":"7B SLMs run 10–30x cheaper in latency/energy/FLOPs than 70B–175B LLMs without multi-GPU tensor-parallel communication overhead; GRPO on a 1.5B model costs ~$42 (AMC23 63% -> 80%) and LoRA RL costs ~$9 (43.33% Pass@1 on AIME24).","where_it_breaks":"Dedicated GPU unit cost depends critically on utilization and batch size—under very low QPS, fixed GPU hourly cost can invert savings relative to shared serverless APIs, and centralized cloud capex (~USD 57B) slows enterprise migration.","verified_claims":["Commercial API spreads exceed 50x across tiers (RouteLLM cites Claude-3 Haiku at $1.25 vs Opus at $75 per 1M output tokens).","Rule-based GRPO on a 1.5B distilled model over 7,000 math problems cost ~$42 on four A40 GPUs for 24 hours (AMC23 63% -> 80%), while LoRA RL reached 43.33% Pass@1 on AIME24 for ~$9.","Enterprise agent logs create a data flywheel to distill and fine-tune specialized SLMs, targeting the 60–80% of agentic token spend consumed by routine steps."],"review_status":"draft_awaiting_meaning_review","claims_allowed":false,"source_sha256":"a85cad0ebbecbaf74781d9f9144df5ae960607e62281cd9c12431741bee81621"}],"labs":[{"lab_id":"lab01_slm_architecture_scaling","topic":"SLM Architecture & Data Efficiency","fundamental_limit":"sample_support","metrics":{"context_tokens":131072,"uniform_mha_kv_gb":64.0,"uniform_gqa_kv_gb":17.0,"gemma4_e4b_hybrid_kv_gb":3.534,"nemotron_nano_9b_v2_hybrid_kv_gb":2.007,"gemma4_vs_uniform_gqa_reduction_x":4.81,"nemotron_vs_uniform_gqa_reduction_x":8.47},"takeaway":"At 128K context, interleaving local/global attention (Gemma 4 E4B: 3.53 GB) or Mamba-2 + sparse attention (Nemotron Nano 9B v2: 2.01 GB) cuts KV-cache memory by 4.8x–8.5x versus uniform GQA (17.00 GB), keeping 128K serving inside a single 16–24 GB GPU."},{"lab_id":"lab02_knowledge_distillation_synthetic","topic":"Knowledge Distillation & Synthetic Data","fundamental_limit":"information","metrics":{"seed_problems":2000,"samples_per_seed":5,"single_pass_teacher_accuracy":0.6215,"plurality_filtered_kept_count":826,"plurality_filtered_accuracy":0.8196,"accuracy_gain_over_single_pass_pp":19.81,"medium_difficulty_signal_share":0.6646},"takeaway":"Plurality filtering (keeping 3–4/5 agreement and dropping unanimous-trivial or scattered-ambiguous items) raises synthetic label accuracy from 62.2% to 82.0% (+19.8 pp) while concentrating 66.5% of retained tokens on medium-difficulty reasoning seeds."},{"lab_id":"lab03_ptq_awq_outlier_channels","topic":"Post-Training Quantization: AWQ, INT4 & FP4","fundamental_limit":"information","metrics":{"rtn_int3_mse":4.6744,"weight_norm_1pct_fp16_mse":4.6224,"activation_1pct_fp16_mse":2.0035,"awq_best_alpha":0.25,"awq_uniform_int3_mse":2.9115,"overscale_s6_mse":10.4239,"overscale_groups_changing_delta_pct":67.2,"awq_mse_reduction_vs_rtn_x":1.61},"takeaway":"Protecting 1% channels by weight norm barely reduces INT3 MSE (4.67 -> 4.62), whereas uniform INT3 AWQ per-channel scaling (alpha=0.25) cuts MSE 1.6x to 2.91 without mixed-precision hardware; over-scaling (s=6) inflates group max Delta in 67.2% of groups and degrades MSE back to 10.42."},{"lab_id":"lab04_slm_speculative_eagle3","topic":"Speculative Drafting with SLMs & EAGLE-3","fundamental_limit":"feedback_or_delay","metrics":{"eagle2_accept_len_1x_to_8x":[2.97,3.03],"naive_no_fea_accept_len_8x":2.05,"eagle3_accept_len_1x_to_8x":[3.31,4.17],"eagle2_speedup_b1":2.35,"naive_no_fea_speedup_b1":1.59,"eagle3_speedup_b1":3.23,"eagle3_over_eagle2_ratio":1.37,"eagle3_throughput_gain_b64":1.41,"domain_shift_speedup_failure":0.91},"takeaway":"Removing feature loss without training-time test stalls accept length at 2.05 (1.59x speedup) due to step-2 drift; EAGLE-3 scales accept length from 3.31 to 4.17 (3.23x at B=1, 1.41x at B=64), while severe domain shift drops speedup below 1.0x (0.91x)."},{"lab_id":"lab05_slm_agentic_conversion","topic":"Heterogeneous Agentic Trace Conversion (SLM vs Frontier LLM)","fundamental_limit":"incentive_or_proxy_gap","metrics":{"metagpt_cost_reduction_pct":54.0,"metagpt_latency_speedup_x":2.04,"cradle_cost_reduction_pct":63.0,"cradle_breakeven_episodes":257},"takeaway":"Verified metrics: metagpt_cost_reduction_pct=54.0, metagpt_latency_speedup_x=2.04, cradle_cost_reduction_pct=63.0, cradle_breakeven_episodes=257."},{"lab_id":"lab06_heterogeneous_routing_cascades","topic":"RouteLLM Binary Threshold Sweep & OOD Distribution-Shift Penalty","fundamental_limit":"incentive_or_proxy_gap","metrics":{"in_domain_apgr":0.7692,"in_domain_cpt50_pct":22.5,"in_domain_cost_saving_cpt50_x":4.3,"ood_shifted_apgr":0.4791,"ood_augmented_apgr":0.6952},"takeaway":"Verified metrics: in_domain_apgr=0.7692, in_domain_cpt50_pct=22.5, in_domain_cost_saving_cpt50_x=4.3, ood_shifted_apgr=0.4791, ood_augmented_apgr=0.6952."},{"lab_id":"lab07_edge_on_device_slm_serving","topic":"On-Device & Edge SLM Serving: RAM Ceiling, KV-Cache & Thermal Throttling","fundamental_limit":"boundary_constraint","metrics":{"phone_3b_hybrid_int4_peak_tok_s":28.9,"phone_3b_hybrid_int4_sustained_tok_s":15.0,"phone_7b_int4_fits_4k":false,"laptop_16gb_moe20b_int4_fits_4k":true,"consumer_24gb_7b_int4_sustained_tok_s":163.5},"takeaway":"Verified metrics: phone_3b_hybrid_int4_peak_tok_s=28.9, phone_3b_hybrid_int4_sustained_tok_s=15.0, phone_7b_int4_fits_4k=False, laptop_16gb_moe20b_int4_fits_4k=True, consumer_24gb_7b_int4_sustained_tok_s=163.5."},{"lab_id":"lab08_production_slm_unit_economics","topic":"Production SLM vs Multi-GPU LLM Unit Economics & P99 SLOs","fundamental_limit":"waiting_or_movement","metrics":{"slm_max_slo_qps":40.0,"llm_max_slo_qps":5.0,"slm_best_slo_usd_per_m":0.0181,"llm_best_slo_usd_per_m":0.5787,"saturated_unit_cost_advantage_x":31.97,"slm_low_qps_0_2_usd_per_m":3.6169,"slm_breakeven_qps_vs_1usd_api":0.723},"takeaway":"Verified metrics: slm_max_slo_qps=40.0, llm_max_slo_qps=5.0, slm_best_slo_usd_per_m=0.0181, llm_best_slo_usd_per_m=0.5787, saturated_unit_cost_advantage_x=31.97."}],"labs_generated_at":"2026-12-09T16:22:35+00:00","notebooklm_files":[{"filename":"01-slm-architecture-and-data-efficiency-clean-writeup.md","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-clean-writeup.md","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"clean_writeup","bytes":3421},{"filename":"01-slm-architecture-and-data-efficiency-notebooklm-source.md","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-notebooklm-source.md","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"notebooklm_source","bytes":10568},{"filename":"01-slm-architecture-and-data-efficiency-podcast-prompt.txt","rel_path":"data/exports/notebooklm/01-slm-architecture-and-data-efficiency-podcast-prompt.txt","theme_slug":"01-slm-architecture-and-data-efficiency","kind":"podcast_prompt","bytes":429},{"filename":"02-knowledge-distillation-and-synthetic-data-clean-writeup.md","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-clean-writeup.md","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"clean_writeup","bytes":3269},{"filename":"02-knowledge-distillation-and-synthetic-data-notebooklm-source.md","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-notebooklm-source.md","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"notebooklm_source","bytes":9658},{"filename":"02-knowledge-distillation-and-synthetic-data-podcast-prompt.txt","rel_path":"data/exports/notebooklm/02-knowledge-distillation-and-synthetic-data-podcast-prompt.txt","theme_slug":"02-knowledge-distillation-and-synthetic-data","kind":"podcast_prompt","bytes":431},{"filename":"03-post-training-quantization-awq-fp4-clean-writeup.md","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-clean-writeup.md","theme_slug":"03-post-training-quantization-awq-fp4","kind":"clean_writeup","bytes":3446},{"filename":"03-post-training-quantization-awq-fp4-notebooklm-source.md","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-notebooklm-source.md","theme_slug":"03-post-training-quantization-awq-fp4","kind":"notebooklm_source","bytes":9592},{"filename":"03-post-training-quantization-awq-fp4-podcast-prompt.txt","rel_path":"data/exports/notebooklm/03-post-training-quantization-awq-fp4-podcast-prompt.txt","theme_slug":"03-post-training-quantization-awq-fp4","kind":"podcast_prompt","bytes":435},{"filename":"04-speculative-drafting-with-slms-eagle3-clean-writeup.md","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-clean-writeup.md","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"clean_writeup","bytes":3383},{"filename":"04-speculative-drafting-with-slms-eagle3-notebooklm-source.md","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-notebooklm-source.md","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"notebooklm_source","bytes":10060},{"filename":"04-speculative-drafting-with-slms-eagle3-podcast-prompt.txt","rel_path":"data/exports/notebooklm/04-speculative-drafting-with-slms-eagle3-podcast-prompt.txt","theme_slug":"04-speculative-drafting-with-slms-eagle3","kind":"podcast_prompt","bytes":438},{"filename":"05-slms-for-agentic-ai-and-tool-use-clean-writeup.md","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-clean-writeup.md","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"clean_writeup","bytes":3870},{"filename":"05-slms-for-agentic-ai-and-tool-use-notebooklm-source.md","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-notebooklm-source.md","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"notebooklm_source","bytes":14542},{"filename":"05-slms-for-agentic-ai-and-tool-use-podcast-prompt.txt","rel_path":"data/exports/notebooklm/05-slms-for-agentic-ai-and-tool-use-podcast-prompt.txt","theme_slug":"05-slms-for-agentic-ai-and-tool-use","kind":"podcast_prompt","bytes":435},{"filename":"06-heterogeneous-routing-and-cascades-routellm-clean-writeup.md","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-clean-writeup.md","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"clean_writeup","bytes":3773},{"filename":"06-heterogeneous-routing-and-cascades-routellm-notebooklm-source.md","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-notebooklm-source.md","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"notebooklm_source","bytes":13463},{"filename":"06-heterogeneous-routing-and-cascades-routellm-podcast-prompt.txt","rel_path":"data/exports/notebooklm/06-heterogeneous-routing-and-cascades-routellm-podcast-prompt.txt","theme_slug":"06-heterogeneous-routing-and-cascades-routellm","kind":"podcast_prompt","bytes":448},{"filename":"07-on-device-and-edge-slm-serving-clean-writeup.md","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-clean-writeup.md","theme_slug":"07-on-device-and-edge-slm-serving","kind":"clean_writeup","bytes":3681},{"filename":"07-on-device-and-edge-slm-serving-notebooklm-source.md","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-notebooklm-source.md","theme_slug":"07-on-device-and-edge-slm-serving","kind":"notebooklm_source","bytes":12506},{"filename":"07-on-device-and-edge-slm-serving-podcast-prompt.txt","rel_path":"data/exports/notebooklm/07-on-device-and-edge-slm-serving-podcast-prompt.txt","theme_slug":"07-on-device-and-edge-slm-serving","kind":"podcast_prompt","bytes":430},{"filename":"08-production-slm-unit-economics-and-slos-clean-writeup.md","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-clean-writeup.md","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"clean_writeup","bytes":3688},{"filename":"08-production-slm-unit-economics-and-slos-notebooklm-source.md","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-notebooklm-source.md","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"notebooklm_source","bytes":12694},{"filename":"08-production-slm-unit-economics-and-slos-podcast-prompt.txt","rel_path":"data/exports/notebooklm/08-production-slm-unit-economics-and-slos-podcast-prompt.txt","theme_slug":"08-production-slm-unit-economics-and-slos","kind":"podcast_prompt","bytes":438}]}</script>
+  <script>
+  const DATA = JSON.parse(document.getElementById('learnData').textContent);
+  const LIMIT_MAP = Object.fromEntries(DATA.limits.map(l => [l.id, l]));
+  const MASTERY_KEY = 'sd_slm_serving_mastery_v1';
+  const NOTES_KEY = 'sd_slm_serving_notes_v1';
+
+  const state = {
+    idx: 0,
+    revealed: false,
+    grades: JSON.parse(localStorage.getItem(MASTERY_KEY) || '{}'),
+    notes: JSON.parse(localStorage.getItem(NOTES_KEY) || '{}'),
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function saveState() {
+    localStorage.setItem(MASTERY_KEY, JSON.stringify(state.grades));
+    localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes));
+  }
+
+  function renderMastery() {
+    const total = DATA.themes.length;
+    let strong = 0, partial = 0, review = 0;
+    DATA.themes.forEach(t => {
+      const g = state.grades[t.slug];
+      if (g === 'strong') strong++;
+      else if (g === 'partial') partial++;
+      else if (g === 'review') review++;
+    });
+    const score = Math.round(((strong + 0.5 * partial) / total) * 100);
+    const circ = 2 * Math.PI * 64;
+    document.getElementById('masteryArc').style.strokeDashoffset = (circ * (1 - score / 100)).toFixed(2);
+    document.getElementById('masteryPct').textContent = score + '%';
+    document.getElementById('masterySub').textContent = `${strong} / ${total} Strong`;
+    document.getElementById('masteryCounts').innerHTML = `
+      <div class="metric-chip"><div class="metric-val" style="color:var(--green);">${strong}</div><div class="metric-key">Strong</div></div>
+      <div class="metric-chip"><div class="metric-val" style="color:#a86b2d;">${partial}</div><div class="metric-key">Partial</div></div>
+      <div class="metric-chip"><div class="metric-val" style="color:var(--rust);">${review}</div><div class="metric-key">Needs Review</div></div>
+      <div class="metric-chip"><div class="metric-val">${total - strong - partial - review}</div><div class="metric-key">Unattempted</div></div>
+    `;
+  }
+
+  function renderStepStrip() {
+    const strip = document.getElementById('stepStrip');
+    strip.innerHTML = DATA.themes.map((t, i) => {
+      const g = state.grades[t.slug];
+      const cls = [
+        'step-dot',
+        i === state.idx ? 'current' : '',
+        g ? 'g-' + g : '',
+      ].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" data-idx="${i}">Card ${esc(t.num)}</button>`;
+    }).join('');
+    strip.querySelectorAll('.step-dot').forEach(b => {
+      b.onclick = () => { state.idx = Number(b.dataset.idx); state.revealed = false; renderAll(); };
+    });
+  }
+
+  function renderCard() {
+    const t = DATA.themes[state.idx];
+    const lim = t.why_ladder?.fundamental_limit || '';
+    const limObj = LIMIT_MAP[lim] || { label: lim };
+    const grade = state.grades[t.slug] || '';
+    const note = state.notes[t.slug] || '';
+    const tr = t.transfer || {};
+    const rb = t.rubric || {};
+
+    document.getElementById('deckCard').innerHTML = `
+      <div class="detail-meta">
+        <span class="badge">Puzzle ${state.idx + 1} of ${DATA.themes.length}</span>
+        <span class="badge badge-rust">${esc(limObj.label)}</span>
+        <span class="badge badge-mono">${esc(t.short_label)}</span>
+      </div>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(21px,2.4vw,27px);margin:0 0 12px;line-height:1.2;">${esc(t.title)}</h1>
+      <div class="callout">
+        <div class="callout-label">Transfer Scenario</div>
+        <p style="margin:0 0 8px;font-family:var(--font-serif);font-size:17px;line-height:1.55;">${esc(tr.scenario)}</p>
+        <p style="margin:0;font-weight:700;">Prompt: ${esc(tr.question)}</p>
+      </div>
+
+      <label for="answerBox" class="slider-label" style="display:block;margin:14px 0 6px;">Your Reasoning (saved locally)</label>
+      <textarea id="answerBox" class="deck-textarea" placeholder="Write your prediction and identify which fundamental limit drives the outcome...">${esc(note)}</textarea>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:14px;">
+        <button type="button" class="btn btn-primary" id="revealBtn">${state.revealed ? 'Hide Rubric Anchors' : 'Reveal Strong / Partial / Misconception Rubric'}</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="prevBtn">← Prev</button>
+          <button type="button" class="btn" id="nextBtn">Next →</button>
+        </div>
+      </div>
+
+      ${state.revealed ? `
+        <div style="margin-top:16px;display:grid;gap:10px;">
+          <div class="callout callout-green" style="margin:0;">
+            <div class="callout-label">Strong Answer Anchor</div>
+            <p style="margin:0;">${esc(rb.strong)}</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <div class="callout-label">Partial Answer Anchor</div>
+            <p style="margin:0;">${esc(rb.partial)}</p>
+          </div>
+          <div class="callout callout-rust" style="margin:0;">
+            <div class="callout-label">Common Misconception</div>
+            <p style="margin:0;">${esc(rb.misconception)}</p>
+          </div>
+          <div class="callout" style="margin:0;border-left-color:var(--rule-strong);">
+            <div class="callout-label">Disproof Test (Rung 5)</div>
+            <p style="margin:0;font-size:14px;">${esc(t.why_ladder?.disproof_test)}</p>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="slider-label">Self-Grade This Card</div>
+          <div class="grade-row">
+            <button type="button" class="grade-btn strong ${grade === 'strong' ? 'active' : ''}" data-grade="strong">Strong ✓</button>
+            <button type="button" class="grade-btn partial ${grade === 'partial' ? 'active' : ''}" data-grade="partial">Partial ~</button>
+            <button type="button" class="grade-btn review ${grade === 'review' ? 'active' : ''}" data-grade="review">Needs Review ↺</button>
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    document.getElementById('answerBox').addEventListener('input', (e) => {
+      state.notes[t.slug] = e.target.value;
+      saveState();
+    });
+    document.getElementById('revealBtn').onclick = () => { state.revealed = !state.revealed; renderCard(); };
+    document.getElementById('prevBtn').onclick = () => { state.idx = (state.idx - 1 + DATA.themes.length) % DATA.themes.length; state.revealed = false; renderAll(); };
+    document.getElementById('nextBtn').onclick = () => { state.idx = (state.idx + 1) % DATA.themes.length; state.revealed = false; renderAll(); };
+    document.querySelectorAll('[data-grade]').forEach(btn => {
+      btn.onclick = () => {
+        state.grades[t.slug] = btn.dataset.grade;
+        saveState();
+        renderAll();
+      };
+    });
+  }
+
+  function renderAll() {
+    renderStepStrip();
+    renderCard();
+    renderMastery();
+  }
+
+  
+/* ─── Deterministic Lab-06 / Lab-08 SLM+LLM Routing & $/M-Token Unit Economics Live Toy ─── */
+const QUANT_PROFILES = {
+  4: { bits: 4, label: '4-bit (AWQ INT4 / FP4)', weightGb: 4.4, bwMult: 1.85, qualPenalty: 0.012, maxBatch: 192 },
+  8: { bits: 8, label: '8-bit (FP8 / INT8)', weightGb: 8.5, bwMult: 1.00, qualPenalty: 0.002, maxBatch: 160 },
+  16: { bits: 16, label: '16-bit (FP16 / BF16)', weightGb: 16.5, bwMult: 0.54, qualPenalty: 0.000, maxBatch: 96 },
+};
+
+function evalSlmRoutingPoint(slmSharePct, totalQps, bits) {
+  const qProf = QUANT_PROFILES[bits] || QUANT_PROFILES[8];
+  const share = Math.max(0.0, Math.min(1.0, slmSharePct / 100.0));
+  const promptTok = 512.0;
+  const outputTok = 256.0;
+  const tokPerQuery = promptTok + outputTok; // 768 tokens/query (Lab 08)
+
+  // Dedicated 1x 80GB GPU ($2.00/hr) for 8B SLM vs. Frontier LLM API ($24.70/M tokens, Lab 06)
+  const slmGpuHourlyUsd = 2.00;
+  const llmApiUsdPerM = 24.70;
+  const serverlessBreakevenQps = 0.723; // Lab 08 exact breakeven vs $1.00/M serverless API
+
+  const slmQps = totalQps * share;
+  const llmQps = totalQps * (1.0 - share);
+
+  // Dedicated SLM $/M tokens (amortized fixed GPU cost over routed SLM tokens)
+  const slmTokPerHr = slmQps * tokPerQuery * 3600.0;
+  const slmUnitUsdPerM = slmQps > 0.001 ? (slmGpuHourlyUsd / (slmTokPerHr / 1e6)) : 0.0;
+  const blendedUsdPerM = share * slmUnitUsdPerM + (1.0 - share) * llmApiUsdPerM;
+
+  // Latency model (mirrors Lab 08 HBM bandwidth + queueing dynamics)
+  const hbmEffGbS = 2000.0 * 0.72; // 1440 GB/s effective
+  const baseTpotMs = (qProf.weightGb / hbmEffGbS) * 1000.0;
+  const basePrefillMs = (promptTok / (18000.0 * Math.min(1.25, Math.sqrt(qProf.bwMult)))) * 1000.0;
+
+  let tpotMs = baseTpotMs;
+  let activeBatch = 0.0;
+  const computeKnee = 64.0;
+  for (let i = 0; i < 6; i++) {
+    const decodeSec = (outputTok * tpotMs) / 1000.0;
+    activeBatch = slmQps * decodeSec;
+    const compMult = 1.0 + Math.max(0.0, (activeBatch - computeKnee) / computeKnee) * 0.85;
+    tpotMs = baseTpotMs * compMult;
+  }
+
+  const rho = activeBatch / qProf.maxBatch;
+  const slmP99TtftMs = rho >= 0.96
+    ? 1200.0
+    : basePrefillMs + basePrefillMs * (rho / Math.max(0.04, 1.0 - rho)) * 2.3;
+  const slmP99E2eMs = slmP99TtftMs + outputTok * tpotMs * (1.0 + 0.25 * Math.min(1.0, rho));
+
+  // Frontier 70B LLM baseline P99 E2E (Lab 08: ~151.7 ms TTFT + 256 * 18.85 ms TPOT = 4977 ms)
+  const llmBaselineE2eMs = 4977.0;
+  const blendedP99E2eMs = share * slmP99E2eMs + (1.0 - share) * llmBaselineE2eMs;
+  const p99SpeedupX = llmBaselineE2eMs / Math.max(120.0, blendedP99E2eMs);
+
+  // VRAM footprint = weights + KV cache (~0.095 GB per active sequence at 768 ctx + 1.2 GB runtime)
+  const kvCacheGb = activeBatch * 0.095;
+  const vramGb = qProf.weightGb + kvCacheGb + 1.2;
+
+  // Calibrated RouteLLM quality retention curve (Lab 06):
+  // Easy queries routed first; sending >75% to SLM forces hard queries onto SLM, dropping quality
+  // Quality retention in [0, 100]% relative to 100% frontier LLM
+  const hardSpill = Math.max(0.0, share - 0.65);
+  const misrouteDrop = 0.04 * share + 0.85 * Math.pow(hardSpill, 1.95) + qProf.qualPenalty * share;
+  const retainedQualityPct = Math.max(60.0, Math.min(100.0, (1.0 - misrouteDrop) * 100.0));
+
+  const belowBreakeven = share > 0.0 && slmQps < serverlessBreakevenQps;
+  const qualityTripped = retainedQualityPct < 88.0;
+  const sloTripped = slmP99TtftMs > 500.0;
+  const vramTripped = vramGb > 24.0;
+
+  return {
+    slmQps: Number(slmQps.toFixed(2)),
+    llmQps: Number(llmQps.toFixed(2)),
+    slmUnitUsdPerM: Number(slmUnitUsdPerM.toFixed(3)),
+    blendedUsdPerM: Number(blendedUsdPerM.toFixed(2)),
+    p99SpeedupX: Number(p99SpeedupX.toFixed(2)),
+    slmP99TtftMs: Number(slmP99TtftMs.toFixed(1)),
+    vramGb: Number(vramGb.toFixed(2)),
+    retainedQualityPct: Number(retainedQualityPct.toFixed(1)),
+    belowBreakeven,
+    qualityTripped,
+    sloTripped,
+    vramTripped,
+    serverlessBreakevenQps,
+    qProf,
+  };
+}
+
+function initSlmLiveToy(rootEl) {
+  if (!rootEl) return;
+  const sShare = rootEl.querySelector('[data-slider="share"]');
+  const sQps = rootEl.querySelector('[data-slider="qps"]');
+  const sBits = rootEl.querySelector('[data-slider="bits"]');
+  const vShare = rootEl.querySelector('[data-val="share"]');
+  const vQps = rootEl.querySelector('[data-val="qps"]');
+  const vBits = rootEl.querySelector('[data-val="bits"]');
+  const needle = rootEl.querySelector('[data-gauge-needle]');
+  const gaugeScore = rootEl.querySelector('[data-gauge-score]');
+  const tripBox = rootEl.querySelector('[data-trip-banner]');
+  const metricsOut = rootEl.querySelector('[data-toy-metrics]');
+  const traceSvg = rootEl.querySelector('[data-trace-svg]');
+
+  const bitMap = [4, 8, 16];
+
+  function update() {
+    const sharePct = parseInt(sShare.value, 10);
+    const totalQps = parseFloat(sQps.value);
+    const bits = bitMap[parseInt(sBits.value, 10)] || 8;
+
+    const sim = evalSlmRoutingPoint(sharePct, totalQps, bits);
+
+    vShare.textContent = `${sharePct}% SLM / ${100 - sharePct}% LLM`;
+    vQps.textContent = `${totalQps.toFixed(1)} QPS (${sim.slmQps.toFixed(2)} SLM)`;
+    vBits.textContent = sim.qProf.label;
+
+    // Risk score 0..100 for SVG FalsifierGauge
+    const idleRisk = sim.belowBreakeven
+      ? Math.min(100, Math.round(72 + ((sim.serverlessBreakevenQps - sim.slmQps) / sim.serverlessBreakevenQps) * 28))
+      : (sharePct > 0 && sim.slmQps < 1.5 ? Math.round(((1.5 - sim.slmQps) / 0.78) * 52) : 12);
+    const qualRisk = Math.min(100, Math.max(0, Math.round(((100.0 - sim.retainedQualityPct) / 14.0) * 100)));
+    const sloRisk = sim.sloTripped ? 98 : Math.min(100, Math.round((sim.slmP99TtftMs / 500.0) * 75));
+    const vramRisk = sim.vramTripped ? 92 : Math.min(100, Math.round((sim.vramGb / 24.0) * 65));
+    const risk = Math.max(idleRisk, qualRisk, sloRisk, vramRisk);
+
+    const angle = -90 + (risk / 100) * 180;
+    needle.setAttribute('transform', `rotate(${angle.toFixed(1)} 110 105)`);
+    gaugeScore.textContent = `$${sim.blendedUsdPerM.toFixed(2)}/M · Qual ${sim.retainedQualityPct.toFixed(1)}%`;
+
+    const trips = [];
+    if (sim.belowBreakeven) trips.push(`Idle GPU (${sim.slmQps.toFixed(2)} < ${sim.serverlessBreakevenQps} QPS Breakeven)`);
+    if (sim.qualityTripped) trips.push(`Misrouting Quality Drop (${sim.retainedQualityPct.toFixed(1)}% < 88%)`);
+    if (sim.sloTripped) trips.push(`P99 TTFT SLO Breached (${sim.slmP99TtftMs.toFixed(0)} ms > 500 ms)`);
+    if (sim.vramTripped) trips.push(`Single-24GB VRAM Wall (${sim.vramGb.toFixed(1)} GB > 24 GB)`);
+
+    if (trips.length > 0) {
+      tripBox.className = 'trip-banner trip-fail';
+      tripBox.textContent = `DISPROOF TRIPPED — ${trips.join(' · ')}`;
+    } else if (risk >= 52) {
+      tripBox.className = 'trip-banner trip-warn';
+      tripBox.textContent = `CAUTION ZONE — Approaching Breakeven, Quality, or Single-GPU Memory Wall`;
+    } else {
+      tripBox.className = 'trip-banner trip-safe';
+      tripBox.textContent = `WITHIN BOUNDARY — $${sim.blendedUsdPerM.toFixed(2)}/M Blended · ${sim.p99SpeedupX.toFixed(2)}× P99 Speedup · ${sim.retainedQualityPct.toFixed(1)}% Quality`;
+    }
+
+    metricsOut.innerHTML = `
+      <div class="metric-chip">
+        <div class="metric-val">$${sim.blendedUsdPerM.toFixed(2)} / M</div>
+        <div class="metric-key">Blended $/M Tokens (vs $24.70)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${sim.p99SpeedupX.toFixed(2)}×</div>
+        <div class="metric-key">P99 E2E Latency Speedup</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${sim.vramGb.toFixed(1)} GB</div>
+        <div class="metric-key">SLM VRAM Footprint (24GB Cap)</div>
+      </div>
+      <div class="metric-chip">
+        <div class="metric-val">${sim.retainedQualityPct.toFixed(1)}%</div>
+        <div class="metric-key">Retained Quality (Trip &lt; 88%)</div>
+      </div>
+    `;
+
+    // Render SVG Pareto Sweep (SLM Share 0%..100% at current QPS and Quantization)
+    const W = 420, H = 136, padX = 16, padY = 14;
+    const shares = [];
+    const costs = [];
+    const quals = [];
+    for (let p = 0; p <= 100; p += 5) {
+      const pt = evalSlmRoutingPoint(p, totalQps, bits);
+      shares.push(p);
+      costs.push(Math.min(26.0, pt.blendedUsdPerM));
+      quals.push(pt.retainedQualityPct);
+    }
+
+    const toCostPath = costs.map((c, i) => {
+      const x = padX + (i / (costs.length - 1)) * (W - 2 * padX);
+      const y = (H - padY) - (c / 26.0) * (H - 2 * padY);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${Math.max(8, Math.min(H - 8, y)).toFixed(1)}`;
+    }).join(' ');
+
+    const toQualPath = quals.map((q, i) => {
+      const x = padX + (i / (quals.length - 1)) * (W - 2 * padX);
+      const y = (H - padY) - ((q - 60.0) / 40.0) * (H - 2 * padY);
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${Math.max(8, Math.min(H - 8, y)).toFixed(1)}`;
+    }).join(' ');
+
+    const curX = padX + (sharePct / 100.0) * (W - 2 * padX);
+    const qualTripY = (H - padY) - ((88.0 - 60.0) / 40.0) * (H - 2 * padY);
+
+    traceSvg.innerHTML = `
+      <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="#c9c0b1" />
+      <line x1="${padX}" y1="${qualTripY.toFixed(1)}" x2="${W - padX}" y2="${qualTripY.toFixed(1)}" stroke="#c8522a" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
+      <path d="${toCostPath}" fill="none" stroke="#456657" stroke-width="2.4" />
+      <path d="${toQualPath}" fill="none" stroke="#c8522a" stroke-width="2.2" />
+      <line x1="${curX.toFixed(1)}" y1="8" x2="${curX.toFixed(1)}" y2="${H - padY}" stroke="#1d1815" stroke-width="1.5" stroke-dasharray="4 2" />
+      <circle cx="${curX.toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, (H - padY) - (Math.min(26.0, sim.blendedUsdPerM) / 26.0) * (H - 2 * padY))).toFixed(1)}" r="4.5" fill="#456657" stroke="#fff" stroke-width="1.5" />
+      <circle cx="${curX.toFixed(1)}" cy="${Math.max(8, Math.min(H - 8, (H - padY) - ((sim.retainedQualityPct - 60.0) / 40.0) * (H - 2 * padY))).toFixed(1)}" r="4.5" fill="#c8522a" stroke="#fff" stroke-width="1.5" />
+    `;
+  }
+
+  [sShare, sQps, sBits].forEach(el => el.addEventListener('input', update));
+  update();
+}
+
+
+  document.getElementById('resetProgressBtn').onclick = () => {
+    state.grades = {};
+    state.notes = {};
+    saveState();
+    renderAll();
+  };
+
+  renderAll();
+  initSlmLiveToy(document.getElementById('learnToy'));
+  </script>
+</body>
+</html>

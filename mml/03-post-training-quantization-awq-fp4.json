@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:03-post-training-quantization-awq-fp4",
+  "kind": "course_lecture",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "Post-Training Quantization: AWQ, INT4 & FP4",
+  "question_and_purpose": "Why does shrinking every model weight to three or four bits wreck answers unless you protect one tiny percent of channels?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "rounding",
+    "signal",
+    "scale",
+    "channel",
+    "bits"
+  ],
+  "layer_1_plain_answer": "Every weight error gets multiplied by the incoming signal passing through that channel. When a few channels carry huge signals, rough rounding in fewer bits turns tiny weight noise into broken outputs. Scaling those vital channels up before rounding keeps them sharp in uniform bits, unless you push the scale so high that every other channel loses detail.",
+  "why_ladder": {
+    "what_changed": "AWQ identifies the top 0.1%–1% salient weight channels using average input activation magnitudes (not weight norms) and applies a grid-searched per-channel scale s = s_X^alpha (fused inversely as 1/s into the prior layer) before uniform low-bit weight rounding.",
+    "why_it_helps": "Output error equals Delta * RoundErr * x, so channels with large activations x dominate total distortion; scaling w by s > 1 while dividing x by s shrinks salient-channel relative error by (Delta'/Delta) * (1/s) without mixed-precision memory fragmentation or calibration-set regression.",
+    "why_that_matters": "LLM decoding is memory-bandwidth bound with 79x–1700x more weight reads than activation reads, so preserving salient information inside uniform 4-bit weights lets fused kernels cut DRAM traffic ~4x and deliver 3.2–3.3x measured speedup on edge GPUs.",
+    "fundamental_limit": "information",
+    "simple_picture": "Before photocopying a contract on a coarse printer, you zoom in slightly on the tiny interest-rate clause so its digits stay readable, while shrinking the surrounding margin only enough that the rest of the page stays legible.",
+    "disproof_test": "Select the 1% protected channels by weight L2-norm instead of activation magnitude on INT3-g128 OPT-6.7B, or push the scale factor to s=4; if weight-norm selection matches activation-based selection or s=4 beats s=2, the mechanism is wrong."
+  },
+  "familiar_situation": {
+    "example": "A sound engineer boosts a quiet vocal mic before recording onto a low-bit cassette and turns the playback knob down by the same factor, keeping tape hiss away from the voice.",
+    "what_analogy_does_not_preserve": "Boosting one audio track does not alter the bit grid of neighboring tracks, whereas boosting a salient weight channel inside a shared 128-weight group can raise the group maximum Delta' and add rounding noise to non-salient channels."
+  },
+  "concepts": [
+    {
+      "word": "rounding",
+      "meaning": "Snapping high-precision weights onto a coarse grid of fewer discrete numbers."
+    },
+    {
+      "word": "signal",
+      "meaning": "The live input activation value flowing through a layer during inference."
+    },
+    {
+      "word": "scale",
+      "meaning": "A per-channel multiplier applied to weights before rounding and undone on the incoming signal."
+    },
+    {
+      "word": "channel",
+      "meaning": "One input feature lane shared across a column of weights."
+    },
+    {
+      "word": "bits",
+      "meaning": "The storage budget (such as 4 bits instead of 16 bits) allocated to each stored weight."
+    }
+  ],
+  "relationships": [
+    "Large input activation magnitudes amplify weight rounding errors directly into layer output errors.",
+    "Per-channel scaling trades a small possible increase in group range Delta' against a 1/s drop in salient-channel error.",
+    "Uniform low-bit storage eliminates mixed-precision branching so fused kernels convert memory reduction into wall-clock speedup."
+  ],
+  "mechanism": [
+    "Collect average per-channel activation magnitudes s_X offline on a small general calibration sample without backpropagation.",
+    "Grid-search a single exponent alpha in [0, 1] for s = s_X^alpha to minimize layer output MSE under group-wise INT3/INT4 rounding.",
+    "Fuse diag(s)^-1 into the preceding normalization or linear layer and pack uniform low-bit weights for on-the-fly fused dequantization (e.g., TinyChat, vLLM, TensorRT-LLM)."
+  ],
+  "boundary": "Over-scaling (e.g., s=4 on OPT-6.7B) enlarges group max Delta' in 21.2% of groups and degrades non-salient channels; additionally, sub-4-bit precision (<=3 bits) carries substantial accuracy risk on small reasoning models and hard multi-step tasks.",
+  "precise_terms": [
+    {
+      "term": "Activation-aware Weight Quantization (AWQ)",
+      "plain_anchor": "choosing which channels to scale up before rounding by measuring live input signal size instead of weight size"
+    },
+    {
+      "term": "W4A16 Weight-Only Quantization",
+      "plain_anchor": "storing weights in 4 bits while keeping live signals in 16 bits to cut memory traffic during token generation"
+    },
+    {
+      "term": "Group-Wise Quantization Scaler (Delta)",
+      "plain_anchor": "the step size set by the largest weight in a 128-weight block"
+    },
+    {
+      "term": "MXFP4 / NVFP4",
+      "plain_anchor": "native 4-bit floating-point storage formats that fit 20B–26B sparse models inside 16–20 GB of memory"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt",
+    "source_sha256": "1caf3363986e0594f8e4e063a98f94b0d705064b4d3916492923fde80cfa855e",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "Table 1: On OPT-6.7B (INT3-g128), keeping 1% channels in FP16 by activation cuts PPL from 23.54 (RTN) to 11.39; selecting by weight norm gives 22.37.",
+      "Table 2 & 3: Scaling salient channels by s=2 cuts OPT-6.7B PPL to 11.92 (only 8.2% groups change Delta), while s=4 degrades to 12.36 (21.2% change Delta); AWQ reaches 11.39.",
+      "Figure 3 & §1: Decode arithmetic intensity rises 4x (W16A16 -> W4A16); TinyChat yields 3.2–3.3x measured speedup over FP16."
+    ],
+    "verification_script": "labs/lab03_ptq_awq_outlier_channels.py",
+    "what_proof_does_not_establish": "AWQ's W4A16/INT3 language-modeling perplexity recovery does not guarantee lossless sub-4-bit reasoning accuracy on long chain-of-thought SLMs, nor does it yield speedup without fused dequantization kernels."
+  },
+  "challenge": "Objection: Why not just keep the top 1% of weights in FP16 and compress the rest to INT4? Check: Mixed-precision weights break aligned SIMD/GPU memory coalescing and add branch overhead, erasing the hardware speedup that uniform 4-bit packing with per-channel scaling preserves.",
+  "transfer": {
+    "scenario": "An edge-AI engineer compresses a 7B model to 3 bits by sorting weight columns by largest weight norm and multiplying the top 1% by a fixed factor of 8 before rounding.",
+    "question": "Predict why accuracy will still collapse and name the two corrections required."
+  },
+  "rubric": {
+    "strong": "Predicts two failures: weight norm misses high-activation salient channels, and a fixed scale of 8 inflates group max Delta' across blocks and ruins non-salient channels; fixes by ranking channels via activation magnitude and grid-searching alpha in [0, 1] to balance salient vs non-salient MSE.",
+    "partial": "Notes that scaling by 8 is too aggressive or that activations matter, without identifying both the channel-selection error and the group-scaler Delta' trade-off.",
+    "misconception": "Believes the largest-magnitude weights are always the most important weights to protect during low-bit rounding."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1jpeJpEGKPa2atr-VMhsqOX1njKCHHgjh",
+  "files": {
+    "01-slm-architecture-and-data-efficiency-clean-writeup.md": {
+      "id": "1jrZr7C_PlkzYsKIEY5M9VVVpvy4z4WUKqozhX0uw-uQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:23:52+00:00"
+    },
+    "01-slm-architecture-and-data-efficiency-notebooklm-source.md": {
+      "id": "1-jO0js0Qs5EBjOTTIY4WQB6yCjbG9D-0KYbRVbbdJgo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:23:55+00:00"
+    },
+    "02-knowledge-distillation-and-synthetic-data-clean-writeup.md": {
+      "id": "1fBVbHu-kL3MFihshoZEHpySFGWPplkqFYFxM_1V1LfA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:23:58+00:00"
+    },
+    "02-knowledge-distillation-and-synthetic-data-notebooklm-source.md": {
+      "id": "1sIEcbaMGZ7VrqN84XR6HiOcb3ss8RX2NRBH1W1lZFTw",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:00+00:00"
+    },
+    "03-post-training-quantization-awq-fp4-clean-writeup.md": {
+      "id": "1T5F59U1ROM79DQKrbmK0-UkqxQLG-LYH8u1gY2EZD_Q",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:05+00:00"
+    },
+    "03-post-training-quantization-awq-fp4-notebooklm-source.md": {
+      "id": "1S6-aFcszExrVkxDE0SJ2Df0xvDVC5SkZdqY-aZR3bwc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:11+00:00"
+    },
+    "04-speculative-drafting-with-slms-eagle3-clean-writeup.md": {
+      "id": "1IYD_ywz9GZJZlfs7cGwzzKJqBABbnkd8Zzon5bMIXKc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:13+00:00"
+    },
+    "04-speculative-drafting-with-slms-eagle3-notebooklm-source.md": {
+      "id": "1eOEMXGC1EYVjoDBx0bizBatTSZVJPeJcsM3cfu2rW5g",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:17+00:00"
+    },
+    "05-slms-for-agentic-ai-and-tool-use-clean-writeup.md": {
+      "id": "1ac3sSGNSnD7cw2HqUb1fHLLWjwflxr83-OZI5gmMAf8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:20+00:00"
+    },
+    "05-slms-for-agentic-ai-and-tool-use-notebooklm-source.md": {
+      "id": "1aiyNpUiQPOemdkIIFYufovDDymOcUPa7yQD5h_KQb2k",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:23+00:00"
+    },
+    "06-heterogeneous-routing-and-cascades-routellm-clean-writeup.md": {
+      "id": "1hq4N5Gx5_0WRa_6IT0xW0CtTtVNjQpQM1F2kmTtIWLo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:26+00:00"
+    },
+    "06-heterogeneous-routing-and-cascades-routellm-notebooklm-source.md": {
+      "id": "1l10sGawn7YdustcPLF4doC_ZxGKdvJRPr7OdOktELFA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:29+00:00"
+    },
+    "07-on-device-and-edge-slm-serving-clean-writeup.md": {
+      "id": "1oX-W2HsTXNrV6QLVUBVnIwOnT-uMrfNS9u2zeZ17GBA",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:32+00:00"
+    },
+    "07-on-device-and-edge-slm-serving-notebooklm-source.md": {
+      "id": "10Vpv-xD88ONDLSJM5QrvVEjLAcwtk2WwNnX_19IteQw",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:35+00:00"
+    },
+    "08-production-slm-unit-economics-and-slos-clean-writeup.md": {
+      "id": "1VbYMcmy5MZ40HnssR4l8oxWgDEzMEDnqH5eMtVDCN5s",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:38+00:00"
+    },
+    "08-production-slm-unit-economics-and-slos-notebooklm-source.md": {
+      "id": "1L_Sl5poZAHazHbkl8ACc9cnWK5eIbXs8sPpXK31IB3c",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:24:42+00:00"
+    },
+    "01-slm-architecture-and-data-efficiency-podcast-prompt.txt": {
+      "id": "1Ff45BHTTEUipi1Wdk1ImHyALeRkw1Zip",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:43+00:00"
+    },
+    "02-knowledge-distillation-and-synthetic-data-podcast-prompt.txt": {
+      "id": "1KFTLg3dG62fJXI-XstbEv3Z4CsqlKJZv",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:44+00:00"
+    },
+    "03-post-training-quantization-awq-fp4-podcast-prompt.txt": {
+      "id": "1KVuSCtVu_KsN45bbvWlr4fpCMzCy56DZ",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:45+00:00"
+    },
+    "04-speculative-drafting-with-slms-eagle3-podcast-prompt.txt": {
+      "id": "1EPuP0iIox-1ib6G7zTb7ihUxO1DNc4nP",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:45+00:00"
+    },
+    "05-slms-for-agentic-ai-and-tool-use-podcast-prompt.txt": {
+      "id": "19LyQ1X7hUgF2zS5uUT7BnAUEGOggvXPa",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:46+00:00"
+    },
+    "06-heterogeneous-routing-and-cascades-routellm-podcast-prompt.txt": {
+      "id": "1_Vh17V1hggv0ZNjhdnoSyghk31bMm7K0",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:47+00:00"
+    },
+    "07-on-device-and-edge-slm-serving-podcast-prompt.txt": {
+      "id": "1_x1WMTsdQjMkyzZGotdtX8VJz7Rbr4gH",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:48+00:00"
+    },
+    "08-production-slm-unit-economics-and-slos-podcast-prompt.txt": {
+      "id": "1SY-JTbWrdlgchluqn7bXc58-6ACBpt6f",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:24:49+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1jpeJpEGKPa2atr-VMhsqOX1njKCHHgjh",
+  "updated_at": "2026-12-09T16:24:49+00:00"
+}

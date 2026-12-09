@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:04-speculative-drafting-with-slms-eagle3",
+  "kind": "course_lecture",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "Speculative Drafting with SLMs & EAGLE-3",
+  "question_and_purpose": "How can a tiny helper guess several words ahead so a giant model writes up to six times faster without changing a single final answer?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "guess",
+    "check",
+    "wait",
+    "clues",
+    "match"
+  ],
+  "layer_1_plain_answer": "Normally a big model must wait to read all its weights just to pick one next word. A fast helper writes several words as a guess using deep clues from the big model, and the big model runs one parallel check to keep every exact match. Speed gains vanish whenever the helper stops matching the big model's choices.",
+  "why_ladder": {
+    "what_changed": "EAGLE-3 drops the feature-prediction loss constraint used in EAGLE/EAGLE-2, fuses low-, mid-, and high-layer target hidden states into the drafter, and runs multi-step rollout during training ('training-time test') so the draft head predicts tokens directly.",
+    "why_it_helps": "Removing the feature-matching constraint stops choking draft expressiveness as training data grows, multi-layer clues give the drafter context beyond the immediate next token, and feeding the drafter's own step-1 outputs back during training eliminates train-to-test rollout drift.",
+    "why_that_matters": "Serial autoregressive decoding pays a full target-model weight-read delay per token; raising multi-step draft acceptance length amortizes one target-model verification pass across multiple accepted tokens, cutting feedback_or_delay up to 6.5x at batch 1 and raising throughput 1.38x at batch 64.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "A junior clerk drafts the next five words of a judge's ruling using notes from the whole case file, and the judge approves all five in one glance instead of dictating word by word.",
+    "disproof_test": "Scale training data 8x for EAGLE-2 (with feature loss), EAGLE without feature loss (no training-time test), and EAGLE-3; if EAGLE-3 fails to increase step-2 acceptance rate (1-alpha) or fails to beat EAGLE-2's accept length as data scales, the explanation fails."
+  },
+  "familiar_situation": {
+    "example": "A fast typist predicts the rest of a colleague's email sentence so the colleague can hit Tab once to accept four words instead of typing each keystroke one by one.",
+    "what_analogy_does_not_preserve": "Autocomplete can subtly change what a human would have written, whereas lossless speculative verification uses rejection sampling to guarantee the exact same probability distribution as the target model alone."
+  },
+  "concepts": [
+    {
+      "word": "guess",
+      "meaning": "A short tree or chain of proposed next tokens generated cheaply by a small drafter."
+    },
+    {
+      "word": "check",
+      "meaning": "A single parallel forward pass of the target model that scores all proposed tokens at once."
+    },
+    {
+      "word": "wait",
+      "meaning": "The serial memory-read delay incurred when a large model generates only one token per pass."
+    },
+    {
+      "word": "clues",
+      "meaning": "Low-, middle-, and high-layer internal representations fused from the target model."
+    },
+    {
+      "word": "match",
+      "meaning": "A draft token accepted under exact target-distribution verification."
+    }
+  ],
+  "relationships": [
+    "Serial autoregressive generation causes memory-read wait per token, which parallel verification converts into multi-token acceptance.",
+    "Feature-prediction loss restricts draft capacity and flattens data scaling; removing it without training-time test causes step-2 rollout drift.",
+    "Combining multi-layer target clues with training-time test restores data scaling for draft acceptance length."
+  ],
+  "mechanism": [
+    "Concatenate low, middle, and high hidden states (l, m, h) from the target model's previous forward pass and project them to a fused feature vector g.",
+    "Run a single-layer Transformer drafter with sampled token embeddings to propose a dynamic context-aware draft tree, reusing its own outputs a_t at multi-step depths.",
+    "Verify the entire draft tree in one parallel target forward pass using tree attention and lossless acceptance probability min(1, p / p_hat)."
+  ],
+  "boundary": "When domain shift or high temperature lowers per-token acceptance rate toward zero, or when very large compute-bound batches leave no spare FLOPs for tree verification, speculative drafting adds overhead instead of speedup.",
+  "precise_terms": [
+    {
+      "term": "Lossless Speculative Sampling",
+      "plain_anchor": "letting a small helper guess ahead and running one parallel check that guarantees an exact match to the target distribution"
+    },
+    {
+      "term": "Training-Time Test",
+      "plain_anchor": "feeding the drafter's own multi-step guesses back into itself during training so step-2 inputs match live inference"
+    },
+    {
+      "term": "Multi-Layer Feature Fusion",
+      "plain_anchor": "combining low, middle, and high internal clues from the target model instead of only its final layer"
+    },
+    {
+      "term": "Dynamic Draft Tree & Tree Attention",
+      "plain_anchor": "pruning low-confidence guess branches and checking surviving branches together in one target pass"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/eagle3-speculative-decoding-2503-01840.txt",
+    "source_sha256": "a60df2c2155c02208525083d702da9e4dabe484835e90aec4c454a215ce57a5e",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "Abstract & §1: EAGLE-3 achieves up to 6.5x speedup (~1.4x over EAGLE-2 at batch 1) and 1.38x (40%) throughput gain at batch size 64 in SGLang.",
+      "Figure 1 & Figure 4: Scaling training data 1x->8x steadily raises EAGLE-3 accept length and speedup, while EAGLE-2 plateaus and naive l_fea removal collapses step-2 acceptance (1-alpha).",
+      "§3.1–3.2: Multi-layer fusion (l, m, h -> 3k -> FC -> k) + direct token prediction + training-time test."
+    ],
+    "verification_script": "labs/lab04_slm_speculative_eagle3.py",
+    "what_proof_does_not_establish": "EAGLE-3 requires access to target-model internal hidden states and target-specific draft training; its reported SGLang batch-64 gain does not imply unbounded speedup at arbitrarily large compute-saturated batch sizes."
+  },
+  "challenge": "Objection: Doesn't speculative decoding always hurt throughput at large batch sizes because verifying rejected tokens wastes GPU compute? Check: In SGLang at batch size 64, EAGLE-3's high acceptance length and dynamic tree pruning still deliver 1.38x throughput, though verification width must shrink once the GPU becomes fully compute-bound.",
+  "transfer": {
+    "scenario": "A serving team removes the feature-reconstruction loss from their EAGLE-style drafter and trains it on 8x more logs using only single-step teacher-forced inputs.",
+    "question": "Predict what happens to step-1 vs step-2 draft acceptance rates at inference time, and name the missing training change."
+  },
+  "rubric": {
+    "strong": "Predicts step-1 acceptance (0-alpha) rises while step-2 acceptance (1-alpha) collapses due to input distribution drift from unconstrained draft outputs; names training-time test (multi-step rollout feedback during training) plus multi-layer feature fusion.",
+    "partial": "Predicts multi-step accuracy will drop without explaining the step-1 vs step-2 split or naming training-time test.",
+    "misconception": "Assumes 8x more training data and removing the feature constraint will automatically improve all draft steps."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

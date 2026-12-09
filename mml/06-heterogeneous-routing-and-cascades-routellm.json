@@ -1,0 +1,101 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "slm_serving:06-heterogeneous-routing-and-cascades-routellm",
+  "kind": "research_paper",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "Heterogeneous Routing and Cascades (RouteLLM)",
+  "question_and_purpose": "How can a fast front-desk sorter decide before answering whether a cheap helper will match an expensive expert, and when does that sorter backfire?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "sorter",
+    "threshold",
+    "cheap",
+    "expert",
+    "mismatch"
+  ],
+  "layer_1_plain_answer": "A trained sorter scores each incoming question before any answer is written and compares that score against a cost threshold. Simple questions go to the cheap helper and hard ones go to the expert, cutting costs while keeping most of the expert's quality. When live questions mismatch the sorter's training examples, however, it sends hard questions to the cheap helper and performs worse than a coin flip.",
+  "why_ladder": {
+    "what_changed": "Learn a pre-generation binary win-prediction router from human preference battles augmented with small in-domain golden or judge-labeled examples, then apply a tunable probability threshold alpha to send each query to either a weak or strong model in a single inference call.",
+    "why_it_helps": "Invoking only one model per query avoids the extra waiting time of sequential cascades or multi-model ensembles, while learning query-level win probabilities sends easy prompts to models that cost up to 50 to 100 times less per token.",
+    "why_that_matters": "It directly targets the proxy gap between a cheap pre-generation difficulty score and true answer quality, showing that routing saves over 2x to 3.66x only when the router's preference training set actually overlaps the target query distribution.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "An emergency room triage nurse glances at each patient's intake sheet to send sprains to a quick clinic and chest pain to a specialist—saving hours unless a new illness arrives with unfamiliar symptoms that fool the nurse.",
+    "disproof_test": "Sweep the cost threshold alpha on a held-out, decontaminated benchmark and compute Average Performance Gap Recovered (APGR) against a random router (0.50); if APGR falls at or below 0.50—as RouteLLM observed on unaugmented GSM8K (0.438-0.475)—the router is failing to beat chance."
+  },
+  "familiar_situation": {
+    "example": "A customer support dispatcher who reads the first line of a ticket and assigns routine password resets to junior agents while sending billing disputes to senior specialists based on a strict cutoff score.",
+    "what_analogy_does_not_preserve": "A human dispatcher can ask a quick clarifying question before assigning a ticket, whereas a pre-generation router commits to one model from the prompt text alone without seeing a draft answer."
+  },
+  "concepts": [
+    {
+      "word": "sorter",
+      "meaning": "A lightweight decision model that predicts which helper will win on a question before generating an answer."
+    },
+    {
+      "word": "threshold",
+      "meaning": "The tunable cutoff score that trades off how often the expensive expert is called against how much quality is kept."
+    },
+    {
+      "word": "cheap",
+      "meaning": "A smaller model whose token price is tens of times lower than a frontier model."
+    },
+    {
+      "word": "expert",
+      "meaning": "A large, high-cost model reserved for complex queries where the smaller model falls short."
+    },
+    {
+      "word": "mismatch",
+      "meaning": "A gap between the topics in the sorter's training data and the live queries it must route."
+    }
+  ],
+  "relationships": [
+    "Raising the cost threshold routes more queries to the cheap model, reducing spend while risking quality loss on borderline prompts.",
+    "Higher similarity between the preference training data and live queries causes the sorter's win-probability proxy to stay calibrated and beat random routing."
+  ],
+  "mechanism": [
+    "Collect pairwise human preference labels (such as 65k Chatbot Arena comparisons) and group models into strong and weak tiers to overcome label sparsity.",
+    "Augment the preference set with a small batch of in-domain golden-labeled or LLM-judge-labeled comparisons to bridge distribution mismatch.",
+    "Train a win-prediction model (matrix factorization, similarity-weighted ranking, BERT, or a small causal model) to output the probability that the strong model beats the weak model.",
+    "At serving time, route a query to the strong model only when its predicted win probability meets or exceeds threshold alpha."
+  ],
+  "boundary": "Pre-generation routers trained only on general chat preferences degrade to random or worse-than-random on out-of-distribution domains (such as math or academic multiple-choice) until augmented with in-domain examples, and no single router architecture wins across every benchmark.",
+  "precise_terms": [
+    {
+      "term": "Win Prediction Model P_theta(win_s | q)",
+      "plain_anchor": "the lightweight sorter that estimates how likely the expert is to beat the cheap helper on a given prompt"
+    },
+    {
+      "term": "Performance Gap Recovered (PGR) & APGR",
+      "plain_anchor": "how much of the quality gap between the cheap helper and expert is kept across cost budgets (0.50 equals random routing)"
+    },
+    {
+      "term": "Call-Performance Threshold (CPT)",
+      "plain_anchor": "the minimum share of expert calls needed to reach a target quality level"
+    },
+    {
+      "term": "Benchmark-Dataset Similarity S(B, D_pref)",
+      "plain_anchor": "a score measuring how closely live queries match the sorter's training examples"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/routellm-cascade-routing-2406-18665.txt",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Evaluations are limited to binary strong/weak routing on short single-turn prompts (average 95 input and 264 output tokens) across three benchmarks (MT Bench, MMLU, GSM8K); multi-turn agent trajectories, N-way routing across many models, and online distribution drift are not proven.",
+    "source_sha256": "fb43c19b4091b3e3f196409d1a93aea2ee9cb679e08fe0edd33b7788c1ea5951"
+  },
+  "challenge": "A skeptic claims routing overhead and retraining costs erase any savings whenever you swap in newer models; check Table 4 and Table 7, where matrix factorization runs at 155.16 requests/s ($3.32 per million requests, under 0.4% of GPT-4 spend) and transfers without retraining to unseen Claude 3 and Llama 3.1 pairs.",
+  "transfer": {
+    "scenario": "A fintech support team deploys an off-the-shelf chat router trained on public consumer conversations to split queries between a small open model and a frontier model for tax-compliance questions. After launch, their cost drops 50% but customer error rates jump higher than simply picking models at random.",
+    "question": "Explain why the router performed worse than random and state the minimal data intervention required to fix it without replacing the serving stack."
+  },
+  "rubric": {
+    "strong": "Identifies distribution mismatch between public chat preference data and specialized tax queries (causing miscalibrated win probabilities), and prescribes augmenting the router with a small in-domain set (roughly 1k-2k golden or judge-labeled tax pairs) and re-measuring APGR against random.",
+    "partial": "Notices that the router is sending hard tax questions to the cheap model and suggests lowering the threshold, without diagnosing the training-domain mismatch or recommending in-domain augmentation.",
+    "misconception": "Concludes that the small model is useless for tax support or that a bigger router model alone will fix out-of-distribution routing without in-domain preference labels."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

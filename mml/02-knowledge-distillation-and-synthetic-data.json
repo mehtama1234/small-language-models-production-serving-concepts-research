@@ -1,0 +1,107 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:02-knowledge-distillation-and-synthetic-data",
+  "kind": "course_lecture",
+  "domain_id": "small-language-models-production-serving-concepts-research",
+  "title": "Knowledge Distillation & Synthetic Data",
+  "question_and_purpose": "How can a smaller student model beat its own larger teacher on hard math and science problems?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "steps",
+    "drafts",
+    "filter",
+    "teacher",
+    "facts"
+  ],
+  "layer_1_plain_answer": "Raw web pages hide the middle steps of reasoning, making left-to-right learning noisy for a small model. By rewriting real problems into clear step-by-step drafts and using a strict filter to keep only verified solutions, a student learns denser signal than one teacher reply holds. This advantage flips on broad trivia because small models still lack space to memorize rare facts.",
+  "why_ladder": {
+    "what_changed": "Phi-4 and modern distillation pipelines replace raw web pretraining and single-pass teacher imitation with curated organic seeds, plurality difficulty filtering, self-revision loops, instruction reversal, execution-checked synthetic traces, and on-policy student rollout feedback.",
+    "why_it_helps": "Each synthetic token explicitly reveals the causal reasoning step conditioned on prior tokens and removes ambiguous or wrong answers before training, increasing usable teaching information per token while matching inference-time prompt formats.",
+    "why_that_matters": "Limited model capacity and training compute can spend every gradient update on high-signal reasoning chains instead of absorbing unedited web noise, directly loosening the information bottleneck per training token.",
+    "fundamental_limit": "information",
+    "simple_picture": "A student studying a workbook where every problem is checked by tests and rewritten into clear steps can outscore the professor who scribbled messy notes on a chalkboard.",
+    "disproof_test": "Train two identical 14B models on the same token count—one on unfiltered teacher outputs and one on plurality-filtered, execution-verified, self-revised synthetic traces from organic seeds; if held-out fresh competition math (e.g., post-cutoff AMC) shows no gain, the explanation is false."
+  },
+  "familiar_situation": {
+    "example": "A chess player studying 1,000 annotated grandmaster games with computer-checked variations improves faster than one watching 10,000 unannotated blitz games.",
+    "what_analogy_does_not_preserve": "A chess engine verifies every move with exact rules, whereas open-ended text synthesis lacks an exact checker outside code and math, allowing teacher errors or style biases to leak in."
+  },
+  "concepts": [
+    {
+      "word": "steps",
+      "meaning": "Explicit intermediate reasoning moves written in linear order rather than skipped."
+    },
+    {
+      "word": "drafts",
+      "meaning": "Synthetic solutions generated and revised from real seed problems."
+    },
+    {
+      "word": "filter",
+      "meaning": "Plurality voting, rubric critique, and code execution checks that drop trivial, ambiguous, or wrong examples."
+    },
+    {
+      "word": "teacher",
+      "meaning": "A stronger or specialized model used to generate explanations, logits, or revision critiques."
+    },
+    {
+      "word": "facts",
+      "meaning": "Arbitrary world knowledge that must be memorized rather than derived step by step."
+    }
+  ],
+  "relationships": [
+    "Curated organic seeds preserve topic diversity while synthetic rewriting exposes hidden intermediate reasoning steps.",
+    "Plurality filtering and execution tests remove both trivial and broken traces, raising information density per token.",
+    "Teacher-student capacity gaps and off-policy drift cap gains for very small students (<=3B) unless mixed or on-policy distillation is used."
+  ],
+  "mechanism": [
+    "Extract high-depth organic seeds and questions from web, books, and code via two-stage quality filtering.",
+    "Generate multiple candidate solutions, keep medium-difficulty items via plurality agreement, and refine via self-revision, instruction reversal, and execution tests.",
+    "Train the student across pretraining, midtraining, and pivotal-token DPO (or on-policy rollout distillation) to align training traces with inference behavior."
+  ],
+  "boundary": "Synthetic reasoning data does not cure parametric memorization limits (Phi-4 scores 3.0 on SimpleQA vs GPT-4o's 39.4), and sub-3B students suffer a learnability gap on overly long teacher chains of thought.",
+  "precise_terms": [
+    {
+      "term": "Plurality-Filtered Rejection Sampling",
+      "plain_anchor": "using majority agreement across independent drafts as a filter to keep medium-difficulty verified problems"
+    },
+    {
+      "term": "Instruction Reversal",
+      "plain_anchor": "generating problem prompts from existing code and keeping pairs that faithfully regenerate the code"
+    },
+    {
+      "term": "On-Policy Distillation",
+      "plain_anchor": "scoring the student's own generated drafts with teacher feedback so training matches inference"
+    },
+    {
+      "term": "Small-Model Learnability Gap",
+      "plain_anchor": "the point where a very small student cannot absorb long teacher reasoning steps without mixed shorter traces"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/auto-ingested/phi4-technical-report-2412-08905.txt",
+    "source_sha256": "acf6eae02a56f9ce6cadb01856bbe7e10d8de216019f156f7c7bad6ee9157759",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "Table 1: Phi-4 (14B) beats teacher GPT-4o on GPQA (56.1 vs 50.6) and MATH (80.4 vs 74.6), but scores 3.0 vs 39.4 on SimpleQA.",
+      "Figure 1: Phi-4 averages 91.8/150 on fresh Nov 2024 AMC 10/12 tests, ruling out simple benchmark contamination.",
+      "§2.2–2.3: ~400B synthetic tokens across 50 dataset types; organic questions outperform purely synthetic questions in ablations."
+    ],
+    "verification_script": "labs/lab02_knowledge_distillation_synthetic.py",
+    "what_proof_does_not_establish": "Phi-4's STEM gains do not prove that synthetic data can replace organic seed diversity or expand long-tail factual memorization without retrieval."
+  },
+  "challenge": "Objection: If a student only mimics a teacher, isn't it mathematically impossible for the student to exceed the teacher? Check: Phi-4 does not merely copy single teacher samples; multi-sample plurality filtering, self-revision rubrics, and execution tests select higher-precision traces than a single greedy teacher pass.",
+  "transfer": {
+    "scenario": "A biotech team wants to train a 3B SQL-and-assay assistant using traces from a 70B reasoning model, and plans to drop all real user queries in favor of 100% model-generated questions.",
+    "question": "Predict two failure modes in their plan and name the two guards needed to fix them."
+  },
+  "rubric": {
+    "strong": "Predicts diversity collapse from dropping organic seed queries and a small-model learnability gap on long 70B reasoning traces; guards with curated real query seeds, execution/plurality verification, and mixed-length or on-policy distillation.",
+    "partial": "Warns that synthetic data might be noisy or biased without identifying the organic-seed requirement or the 3B learnability gap.",
+    "misconception": "Assumes a stronger 70B teacher and 100% synthetic questions automatically produce the best possible 3B student."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
