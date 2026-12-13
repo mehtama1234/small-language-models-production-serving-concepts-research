@@ -197,9 +197,15 @@ def load_repo_data(root: Path) -> Dict[str, Any]:
     ledger_path = root / "papers" / "findings-ledger.json"
     ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else {}
 
-    all_claims_false = all(
-        (t.get("revision_data", {}).get("claims_allowed") is False) for t in themes
-    ) and (ledger.get("claims_allowed") is False)
+    # 5. Load SOTA Taxonomy Map (8 topics x 4 subtopics = 32 subtopics)
+    sota_path = root / "analysis" / "survey" / "sota-map.json"
+    sota_map = json.loads(sota_path.read_text(encoding="utf-8")) if sota_path.exists() else {"topics": []}
+
+    all_claims_false = (
+        all((t.get("revision_data", {}).get("claims_allowed") is False) for t in themes)
+        and (ledger.get("claims_allowed") is False)
+        and (sota_map.get("claims_allowed", False) is False)
+    )
 
     return {
         "repo": sd_cfg.get("domain_id", root.name),
@@ -213,6 +219,7 @@ def load_repo_data(root: Path) -> Dict[str, Any]:
         "limits": FUNDAMENTAL_LIMITS,
         "themes": themes,
         "ledger": ledger.get("papers", []),
+        "sota_map": sota_map,
         "labs": normalized_labs,
         "labs_generated_at": lab_data.get("generated_at", ""),
         "notebooklm_files": nlm_files,
@@ -1232,6 +1239,152 @@ tr:hover td { background: rgba(236, 228, 213, 0.45); }
   margin-bottom: 18px;
 }
 
+/* ─── SOTA Taxonomy Map ─── */
+.sota-topic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sota-topic-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-cond);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 120ms ease;
+}
+
+.sota-topic-tab:hover {
+  background: var(--sand);
+  border-color: var(--ink);
+}
+
+.sota-topic-tab.active {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: var(--on-espresso);
+}
+
+.sota-topic-group {
+  margin-bottom: 22px;
+}
+
+.sota-topic-banner {
+  background: var(--sand);
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--espresso);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.sota-topic-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sota-topic-banner h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.sota-why-q {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.sota-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sota-card {
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-top: 3px solid var(--rust);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sota-card-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.sota-block {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sota-block-label {
+  font-family: var(--font-cond);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.sota-block-label.problem { color: var(--rust-dark); }
+.sota-block-label.solution { color: var(--green); }
+.sota-block-label.gap { color: #7a4b19; }
+
+.sota-list {
+  margin: 4px 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sota-gap-box {
+  background: var(--rust-soft);
+  border-left: 3px solid var(--rust);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+.sota-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--rule);
+}
+
+@media (max-width: 900px) {
+  .sota-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ─── Command-K Modal ─── */
 .modal-scrim {
   position: fixed;
@@ -1653,6 +1806,9 @@ def build_index_html(data: Dict[str, Any]) -> str:
     n_ledger = len(data["ledger"])
     n_labs = len(data["labs"])
     n_nlm = len(data["notebooklm_files"])
+    sota_topics = (data.get("sota_map") or {}).get("topics") or []
+    n_sota_topics = len(sota_topics)
+    n_sota_subtopics = sum(len(t.get("subtopics") or []) for t in sota_topics)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -1682,6 +1838,7 @@ def build_index_html(data: Dict[str, Any]) -> str:
         <span class="brand-title">Signal Desk Studio Reader</span>
       </a>
       <nav class="nav-actions" aria-label="Primary actions">
+        <a class="btn" href="#sota-map">SOTA Map ({n_sota_subtopics})</a>
         <button type="button" class="btn" id="openSearchBtn" aria-label="Open instant search">
           <span>Search</span> <span class="kbd">⌘K</span>
         </button>
@@ -1753,6 +1910,28 @@ def build_index_html(data: Dict[str, Any]) -> str:
           <aside class="theme-rail" id="themeRail" aria-label="SLM themes"></aside>
           <article class="detail-sheet" id="detailSheet" aria-live="polite"></article>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="sota-map">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">2025–2026 Landscape · {n_sota_topics} Topics × 4 Subtopics = {n_sota_subtopics} Subtopics · {gov['review_status']}</p>
+            <h2>SOTA Map: Topics, Subtopics, Research Problems &amp; Solution Approaches</h2>
+          </div>
+          <span class="badge badge-mono" id="sotaCountTag">{n_sota_topics} topics · {n_sota_subtopics} subtopics</span>
+        </div>
+
+        <div class="filter-bar no-print">
+          <input type="search" id="sotaSearch" class="input-field" placeholder="Search 32 subtopics, bottlenecks, AWQ, EAGLE-3, RouteLLM, Mamba-2, Phi-4, P99 SLOs..." style="flex:1 1 260px;" />
+          <select id="sotaLimitFilter" class="input-field" aria-label="Filter SOTA map by fundamental limit">
+            <option value="all">All Fundamental Limits</option>
+          </select>
+        </div>
+
+        <div class="sota-topic-tabs no-print" id="sotaTopicTabs" role="tablist" aria-label="SOTA Map topics"></div>
+        <div id="sotaMapBody" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1913,6 +2092,7 @@ def build_index_html(data: Dict[str, Any]) -> str:
     limitFilter: 'all',
     activeSlug: DATA.themes[0]?.slug || '',
     activeTab: 'layer1',
+    sotaTopic: 'all',
     queue: JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'),
     queueOpen: false,
     searchIdx: 0,
@@ -2292,7 +2472,129 @@ def build_index_html(data: Dict[str, Any]) -> str:
     `).join('');
   }}
 
+  /* ─── Interactive SOTA Map (8 Topics × 4 Subtopics = 32 Subtopics) ─── */
+  function selectSotaTopic(topicId) {{
+    state.sotaTopic = topicId;
+    renderSotaMap();
+    document.getElementById('sota-map').scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+  }}
+
+  function renderSotaMap() {{
+    const topics = (DATA.sota_map && DATA.sota_map.topics) ? DATA.sota_map.topics : [];
+    const tabsEl = document.getElementById('sotaTopicTabs');
+    const bodyEl = document.getElementById('sotaMapBody');
+    const tagEl = document.getElementById('sotaCountTag');
+    if (!tabsEl || !bodyEl) return;
+
+    const q = (document.getElementById('sotaSearch')?.value || '').toLowerCase().trim();
+    const lim = document.getElementById('sotaLimitFilter')?.value || 'all';
+
+    tabsEl.innerHTML = [
+      `<button type="button" class="sota-topic-tab ${{state.sotaTopic === 'all' ? 'active' : ''}}" role="tab" aria-selected="${{state.sotaTopic === 'all'}}" data-sota-topic="all">All Topics (${{topics.length}})</button>`,
+      ...topics.map((tp, i) => `
+        <button type="button" class="sota-topic-tab ${{state.sotaTopic === tp.id ? 'active' : ''}}" role="tab" aria-selected="${{state.sotaTopic === tp.id}}" data-sota-topic="${{esc(tp.id)}}">
+          ${{String(i + 1).padStart(2, '0')}} · ${{esc(tp.topic)}}
+        </button>`),
+    ].join('');
+
+    tabsEl.querySelectorAll('.sota-topic-tab').forEach(btn => {{
+      btn.onclick = () => {{
+        state.sotaTopic = btn.dataset.sotaTopic;
+        renderSotaMap();
+      }};
+    }});
+
+    const visibleGroups = [];
+    let totalSubtopics = 0;
+
+    topics.forEach((tp, idx) => {{
+      if (state.sotaTopic !== 'all' && tp.id !== state.sotaTopic) return;
+      if (lim !== 'all' && tp.fundamental_limit !== lim) return;
+
+      const subs = (tp.subtopics || []).filter(st => {{
+        if (!q) return true;
+        const hay = `${{tp.topic}} ${{tp.core_why_question}} ${{tp.fundamental_limit}} ${{st.name}} ${{st.research_problem}} ${{(st.solution_approaches || []).join(' ')}} ${{st.open_gap}} ${{(st.local_sources || []).join(' ')}}`.toLowerCase();
+        return hay.includes(q);
+      }});
+
+      if (subs.length) {{
+        totalSubtopics += subs.length;
+        visibleGroups.push({{ tp, idx, subs }});
+      }}
+    }});
+
+    if (tagEl) {{
+      tagEl.textContent = `${{visibleGroups.length}} topic${{visibleGroups.length === 1 ? '' : 's'}} · ${{totalSubtopics}} subtopic${{totalSubtopics === 1 ? '' : 's'}}`;
+    }}
+
+    if (!visibleGroups.length) {{
+      bodyEl.innerHTML = `<div class="callout callout-rust">
+        <div class="callout-label">No SOTA subtopics match this filter</div>
+        <p style="margin:0;font-size:14px;">Clear the search box, switch back to <strong>All Topics</strong>, or reset the fundamental limit filter to inspect all 32 subtopics.</p>
+      </div>`;
+      return;
+    }}
+
+    bodyEl.innerHTML = visibleGroups.map(({{ tp, idx, subs }}) => {{
+      const lObj = LIMIT_MAP[tp.fundamental_limit] || {{ label: tp.fundamental_limit }};
+      return `
+        <div class="sota-topic-group">
+          <div class="sota-topic-banner">
+            <div class="sota-topic-banner-head">
+              <h3>${{String(idx + 1).padStart(2, '0')}}. ${{esc(tp.topic)}}</h3>
+              <span class="badge badge-rust">${{esc(lObj.label)}} · ${{esc(tp.fundamental_limit)}}</span>
+            </div>
+            <p class="sota-why-q"><strong>Core Why:</strong> ${{esc(tp.core_why_question)}}</p>
+          </div>
+          <div class="sota-grid">
+            ${{subs.map((st, sIdx) => `
+              <article class="sota-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span class="theme-num">Subtopic ${{idx + 1}}.${{sIdx + 1}}</span>
+                  <span class="badge badge-mono">${{(st.local_sources || []).length}} local source${{(st.local_sources || []).length === 1 ? '' : 's'}}</span>
+                </div>
+                <h4 class="sota-card-title">${{esc(st.name)}}</h4>
+                <div class="sota-block">
+                  <div class="sota-block-label problem">Research Problem (Bottleneck)</div>
+                  <div>${{esc(st.research_problem)}}</div>
+                </div>
+                <div class="sota-block">
+                  <div class="sota-block-label solution">Solution Approaches</div>
+                  <ul class="sota-list">
+                    ${{(st.solution_approaches || []).map(a => `<li>${{esc(a)}}</li>`).join('')}}
+                  </ul>
+                </div>
+                <div class="sota-gap-box">
+                  <div class="sota-block-label gap">Open Gap (What Still Breaks)</div>
+                  <div>${{esc(st.open_gap)}}</div>
+                </div>
+                <div class="sota-sources">
+                  ${{(st.local_sources || []).map(src => `<span class="badge badge-mono" title="${{esc(src)}}">${{esc(src.split('/').pop())}}</span>`).join('')}}
+                </div>
+              </article>
+            `).join('')}}
+          </div>
+        </div>
+      `;
+    }}).join('');
+  }}
+
   /* ─── ⌘K Search Index ─── */
+  const SOTA_SEARCH_ITEMS = ((DATA.sota_map && DATA.sota_map.topics) || []).flatMap((tp, idx) =>
+    (tp.subtopics || []).map((st, sIdx) => ({{
+      type: `SOTA ${{idx + 1}}.${{sIdx + 1}} · ${{tp.topic}}`,
+      title: st.name,
+      snip: (st.research_problem || '').slice(0, 110) + '…',
+      hay: `${{tp.topic}} ${{tp.fundamental_limit}} ${{st.name}} ${{st.research_problem}} ${{(st.solution_approaches || []).join(' ')}} ${{st.open_gap}}`.toLowerCase(),
+      action: () => {{
+        document.getElementById('sotaSearch').value = st.name.slice(0, 28);
+        state.sotaTopic = tp.id;
+        renderSotaMap();
+        document.getElementById('sota-map').scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+      }},
+    }}))
+  );
+
   const SEARCH_ITEMS = [
     ...DATA.themes.map(t => ({{
       type: 'Theme ' + t.num,
@@ -2301,6 +2603,7 @@ def build_index_html(data: Dict[str, Any]) -> str:
       hay: `${{t.title}} ${{t.short_label}} ${{t.layer_1_plain_answer}} ${{(t.everyday_words||[]).join(' ')}} ${{t.why_ladder?.fundamental_limit}}`.toLowerCase(),
       action: () => selectTheme(t.slug, 'layer1'),
     }})),
+    ...SOTA_SEARCH_ITEMS,
     ...DATA.ledger.map(p => ({{
       type: 'Ledger · ' + (p.lens || p.institution_type || ''),
       title: p.title,
@@ -2356,13 +2659,17 @@ def build_index_html(data: Dict[str, Any]) -> str:
 
   // Init
   const limSel = document.getElementById('ledgerLimitFilter');
+  const sotaLimSel = document.getElementById('sotaLimitFilter');
   DATA.limits.forEach(l => {{
     const opt = document.createElement('option');
     opt.value = l.id;
     opt.textContent = l.label + ' (' + l.id + ')';
     limSel.appendChild(opt);
+    if (sotaLimSel) sotaLimSel.appendChild(opt.cloneNode(true));
   }});
 
+  document.getElementById('sotaSearch')?.addEventListener('input', renderSotaMap);
+  document.getElementById('sotaLimitFilter')?.addEventListener('change', renderSotaMap);
   document.getElementById('ledgerSearch').addEventListener('input', renderLedger);
   document.getElementById('ledgerLimitFilter').addEventListener('change', renderLedger);
   document.getElementById('ledgerLensFilter').addEventListener('change', renderLedger);
@@ -2401,6 +2708,7 @@ def build_index_html(data: Dict[str, Any]) -> str:
   renderLimitsBar();
   renderRail();
   renderDetail();
+  renderSotaMap();
   renderLedger();
   renderNotebookLM();
   initSlmLiveToy(document.getElementById('slmLiveToy'));

@@ -18,11 +18,12 @@
 - **Frontier Scan (`raw-material/frontier-sources/`):** **6 SHA-256 pinned frontier sources** covering Gemma 4 / Ministral 3 / Granite 4.2 architectures, `llama.cpp` / GGUF & 1.58-bit quantization, edge runtimes (TinyChat / MLC-LLM / flash-offloaded MoE / mobile thermals), production 4-bit formats (AWQ INT4 / MXFP4 / NVFP4), SLM+LLM routing & System-1 decision models, and enterprise SLM unit economics.
 - **Evidence Findings Ledger (`papers/`):** [`papers/findings-ledger.json`](papers/findings-ledger.json) (13 SHA-256 disk-verified entries across `academia`, `industrial_lab`, and `industry`) + [`papers/CATALOG.md`](papers/CATALOG.md).
 - **3-Lens Survey:** [`analysis/survey/themes-and-3-lens-survey.md`](analysis/survey/themes-and-3-lens-survey.md) (Academia, Industrial Lab, Industry Production Reality, and Gap Diagnosis across all 8 pillars).
+- **SOTA Taxonomy (Topics, Subtopics, Research Problems & Solution Approaches):** [`analysis/survey/sota-taxonomy-problems-and-solutions.md`](analysis/survey/sota-taxonomy-problems-and-solutions.md) + structured [`analysis/survey/sota-map.json`](analysis/survey/sota-map.json) (**8 Topics × 4 Subtopics = 32 Subtopics** covering the 2025–2026 SLM & production serving landscape, grounded strictly in the verified local corpus and Zero-GPU labs).
 - **8 Deep Surveys (`research/deep-surveys/`):** Evidence-pinned technical deep dives citing only verified local files.
 - **8 Validated 5-Rung Why-Ladder + 3-Layer MML Briefs (`mml/`):** All 8 pass `why_ladder.py validate` (`exit 0`, everyday words first, explicit analogy breakpoints, transfer puzzles + rubrics, `claims_allowed: false`).
 - **8 Deterministic Zero-GPU Verification Labs (`labs/`):** Pure Python stdlib simulations reproducing every core mechanism (`python3 labs/run_all_labs.py` → `data/exports/lab-verification-results.json`).
 - **24 NotebookLM Podcast Kit Files (`data/exports/notebooklm/`):** 3 files per topic (`*-notebooklm-source.md`, `*-clean-writeup.md`, `*-podcast-prompt.txt`) + `INDEX.md`.
-- **Interactive Signal Desk Studio (`site/`):** [`site/index.html`](site/index.html) (editorial reader + ⌘K search + 13-entry filterable ledger + **SLM+LLM Routing & $/M-Token Unit Economics Live Toy** with SVG `FalsifierGauge`) and [`site/learn.html`](site/learn.html) (Active Learning Transfer-Puzzle Practice Deck + SVG Mastery Ring).
+- **Interactive Signal Desk Studio (`site/`):** [`site/index.html`](site/index.html) (editorial reader + interactive **SOTA Map: 8 Topics × 32 Subtopics** + ⌘K search + 13-entry filterable ledger + **SLM+LLM Routing & $/M-Token Unit Economics Live Toy** with SVG `FalsifierGauge`) and [`site/learn.html`](site/learn.html) (Active Learning Transfer-Puzzle Practice Deck + SVG Mastery Ring).
 
 ---
 
