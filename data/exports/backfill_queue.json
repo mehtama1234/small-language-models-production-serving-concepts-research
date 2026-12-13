@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-09T16:22:35+00:00",
+  "generated_at": "2026-12-13T06:44:04+00:00",
   "domain_id": "small-language-models-production-serving-concepts-research",
   "source_type": "course",
   "drive_subfolder": "small-language-models-production-serving-concepts-research",
   "files_scanned": 22,
-  "new_files": 21,
+  "new_files": 0,
   "changed_files": 0,
-  "unchanged_files": 1,
+  "unchanged_files": 22,
   "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
@@ -24,7 +24,7 @@
     {
       "cluster": "raw-material",
       "file_count": 13,
-      "new_or_changed": 12,
+      "new_or_changed": 0,
       "total_kb": 569.9,
       "has_mml_packet": false,
       "needs_action": true,
@@ -54,7 +54,7 @@
     {
       "cluster": "research-deep-surveys",
       "file_count": 8,
-      "new_or_changed": 8,
+      "new_or_changed": 0,
       "total_kb": 52.0,
       "has_mml_packet": false,
       "needs_action": true,
@@ -79,7 +79,7 @@
     {
       "cluster": "analysis",
       "file_count": 1,
-      "new_or_changed": 1,
+      "new_or_changed": 0,
       "total_kb": 14.4,
       "has_mml_packet": false,
       "needs_action": true,

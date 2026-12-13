@@ -1,6 +1,6 @@
 # small-language-models-production-serving-concepts-research — NotebookLM Source & First-Principles Companion Index
 
-Generated: `2026-12-09` | Drive subfolder: `Signal-Desk-NotebookLM/small-language-models-production-serving-concepts-research/`
+Generated: `2026-12-13` | Drive subfolder: `Signal-Desk-NotebookLM/small-language-models-production-serving-concepts-research/`
 
 | Slug | Fundamental Limit | NotebookLM Source | Custom Host Prompt | Clean 3-Min Writeup |
 | --- | --- | --- | --- | --- |
