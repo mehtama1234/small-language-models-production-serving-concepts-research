@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-small-language-models-production-serving-concepts-research-s2s",
+    "source_repo": "small-language-models-production-serving-concepts-research",
+    "source_path": "papers/findings-ledger.json",
+    "source_sha256": "b9b9a041de8a729525a8c7b9e8087991dd6f3471bf7f52077ee79a8297db4212",
+    "target_product": "citedesk",
+    "fundamental_limit": "information",
+    "objective": "Four interlocking products built on one shared evidence-pinned kernel for small-language-models-production-serving-concepts-research.",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "614970463ca1d3cf14acadc3fa37c991d65eb977223341799976018995843b29"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6ImluZm9ybWF0aW9uIiwibWF4X2J1ZGdldF91c2QiOjI1LjAsIm1heF9sYXRlbmN5X21zIjo1MDAwLCJtaXNzaW9uX2lkIjoibWlzc2lvbi1zbWFsbC1sYW5ndWFnZS1tb2RlbHMtcHJvZHVjdGlvbi1zZXJ2aW5nLWNvbmNlcHRzLXJlc2VhcmNoLXMycyIsIm9iamVjdGl2ZSI6IkZvdXIgaW50ZXJsb2NraW5nIHByb2R1Y3RzIGJ1aWx0IG9uIG9uZSBzaGFyZWQgZXZpZGVuY2UtcGlubmVkIGtlcm5lbCBmb3Igc21hbGwtbGFuZ3VhZ2UtbW9kZWxzLXByb2R1Y3Rpb24tc2VydmluZy1jb25jZXB0cy1yZXNlYXJjaC4iLCJwYXlsb2FkX3NoYTI1NiI6IjYxNDk3MDQ2M2NhMWQzY2YxNGFjYWRjM2ZhMzdjOTkxZDY1ZWI5NzcyMjMzNDE3OTk5NzYwMTg5OTU4NDNiMjkiLCJzY2hlbWFfdmVyc2lvbiI6Im1pc3Npb24tc3BlYy1oYW5kb2ZmLnYxIiwic291cmNlX3BhdGgiOiJwYXBlcnMvZmluZGluZ3MtbGVkZ2VyLmpzb24iLCJzb3VyY2VfcmVwbyI6InNtYWxsLWxhbmd1YWdlLW1vZGVscy1wcm9kdWN0aW9uLXNlcnZpbmctY29uY2VwdHMtcmVzZWFyY2giLCJzb3VyY2Vfc2hhMjU2IjoiYjliOWEwNDFkZThhNzI5NTI1YThjN2I5ZTgwODc5OTFkZDZmMzQ3MWJmN2Y1MjA3N2VlNzlhODI5N2RiNDIxMiIsInRhcmdldF9wcm9kdWN0IjoiY2l0ZWRlc2sifQ==",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}
