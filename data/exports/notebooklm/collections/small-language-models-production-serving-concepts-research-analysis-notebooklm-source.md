@@ -1,6 +1,6 @@
 # small-language-models-production-serving-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 2
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 2
 
 ## Source: `analysis/survey/sota-taxonomy-problems-and-solutions.md`
 

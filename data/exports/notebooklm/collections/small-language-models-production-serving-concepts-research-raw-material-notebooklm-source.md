@@ -1,6 +1,6 @@
 # small-language-models-production-serving-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 13
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-21`) | Files: 13
 
 ## Source: `raw-material/auto-ingested/awq-activation-aware-quantization-2306-00978.txt`
 
