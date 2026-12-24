@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-small-language-models-production-serving-concepts-research-s2s",
+    "mission_id": "mission-small-language-models-production-serving-concepts-research-guide",
     "source_repo": "small-language-models-production-serving-concepts-research",
     "source_path": "papers/findings-ledger.json",
     "source_sha256": "b9b9a041de8a729525a8c7b9e8087991dd6f3471bf7f52077ee79a8297db4212",
